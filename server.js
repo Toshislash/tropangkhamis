@@ -9,7 +9,6 @@ const mongoSanitize = require('express-mongo-sanitize');
 
 const config = require('./config');
 const connectDB = require('./app/database');
-const kioskTemplate = require('./app/kiosk-template');
 const cache = require('./app/menu-cache');
 const { router: apiRouter, toUiShape } = require('./app/api-routes');
 const adminRouter = require('./app/admin-routes');
@@ -17,8 +16,10 @@ const adminRouter = require('./app/admin-routes');
 const PORT = config.PORT;
 
 async function main() {
+  if (!config.SESSION_SECRET || config.SESSION_SECRET.length < 32) {
+    throw new Error('SESSION_SECRET must be set to a random string of at least 32 characters.');
+  }
   await connectDB();
-  kioskTemplate.init(); // locate the menu-data slot inside the untouched UI once at boot
 
   const app = express();
   app.disable('x-powered-by');
@@ -67,20 +68,16 @@ async function main() {
     })
   );
 
-  // ---- Public kiosk display (UI is byte-for-byte the original file;
-  //      only the menu data array is swapped out for live DB data) ----
-  app.get('/', async (req, res) => {
-    try {
-      const categories = await cache.getCategories();
-      const version = String(cache.getVersion());
-      const html = kioskTemplate.render(toUiShape(categories), version);
-      res.set('Cache-Control', 'no-store');
-      res.type('html').send(html);
-    } catch (err) {
-      console.error('[kiosk] render failed:', err);
-      res.status(500).send('Menu temporarily unavailable.');
-    }
+  // ---- Public restaurant website ----
+  app.get('/', (req, res) => {
+    res.set('Cache-Control', 'no-store');
+    res.sendFile(path.join(__dirname, 'public', 'kiosk.html'));
   });
+
+  app.use(express.static(path.join(__dirname, 'public'), {
+    index: false,
+    maxAge: config.NODE_ENV === 'production' ? '1h' : 0,
+  }));
 
   // ---- Public read-only API (also used by the kiosk page itself) ----
   app.use('/api', apiRouter);
