@@ -287,10 +287,14 @@ importFile.addEventListener('change', async () => {
   }
   const categories = Array.isArray(parsed) ? parsed : parsed && parsed.categories;
   if (!Array.isArray(categories) || !categories.length) {
-    flash('No menu categories found. Choose a Khamis menu backup JSON.', true);
+    flash('No menu categories found. Expected a JSON array or an object containing categories. Choose a Khamis menu backup JSON.', true);
     return;
   }
-  const dishes = categories.reduce((n, c) => n + (Array.isArray(c.items) ? c.items.length : 0), 0);
+  if (categories.some((c) => !c || typeof c !== 'object' || !String(c.title || '').trim() || !Array.isArray(c.items))) {
+    flash('Invalid menu structure. Every category needs a title and an items array.', true);
+    return;
+  }
+  const dishes = categories.reduce((n, c) => n + c.items.length, 0);
   const confirmed = confirm(
     `Import ${categories.length} categories and ${dishes} dishes from "${file.name}"?\\n\\nThis REPLACES the current website menu. Export a backup first if you need to keep the current menu.`
   );

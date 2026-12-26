@@ -265,3 +265,5 @@ button.primary:hover{background:#f0d98d}
 .topbar h1{font-family:Georgia,serif;color:#f0d98d}
 input[type="text"],input[type="password"],select{background:#1b1912;border-color:rgba(216,184,91,.2)}
 @media(max-width:640px){.login-card{padding:26px 22px}}
+
+.admin-logo{display:block;width:112px;height:112px;object-fit:cover;border-radius:50%;margin:0 auto 14px;border:2px solid #c8a85b;box-shadow:0 8px 28px rgba(0,0,0,.28)}
