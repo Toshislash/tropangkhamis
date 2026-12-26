@@ -259,6 +259,61 @@ searchBox.addEventListener('input', () => {
 categoryFilter.addEventListener('change', applySearchFilter);
 visibilityFilter.addEventListener('change', applySearchFilter);
 
+const importButton = document.getElementById('importBackupBtn');
+const importFile = document.getElementById('importBackupFile');
+
+importButton.addEventListener('click', () => {
+  importFile.value = '';
+  importFile.click();
+});
+
+importFile.addEventListener('change', async () => {
+  const file = importFile.files && importFile.files[0];
+  if (!file) return;
+  if (file.size > 8 * 1024 * 1024) {
+    flash('File is too large. Maximum upload size is 8 MB.', true);
+    return;
+  }
+  if (!file.name.toLowerCase().endsWith('.json')) {
+    flash('Please choose a JSON menu backup file.', true);
+    return;
+  }
+  let parsed;
+  try {
+    parsed = JSON.parse(await file.text());
+  } catch {
+    flash('This file is not valid JSON.', true);
+    return;
+  }
+  const categories = Array.isArray(parsed) ? parsed : parsed && parsed.categories;
+  if (!Array.isArray(categories) || !categories.length) {
+    flash('No menu categories found. Choose a Khamis menu backup JSON.', true);
+    return;
+  }
+  const dishes = categories.reduce((n, c) => n + (Array.isArray(c.items) ? c.items.length : 0), 0);
+  const confirmed = confirm(
+    `Import ${categories.length} categories and ${dishes} dishes from "${file.name}"?\\n\\nThis REPLACES the current website menu. Export a backup first if you need to keep the current menu.`
+  );
+  if (!confirmed) return;
+
+  importButton.disabled = true;
+  const originalText = importButton.textContent;
+  importButton.textContent = 'Uploading…';
+  try {
+    const result = await api('/import-menu', {
+      method: 'POST',
+      body: JSON.stringify({ categories }),
+    });
+    await loadCategories();
+    flash(`Menu imported: ${result.categories} categories, ${result.dishes} dishes.`);
+  } catch (err) {
+    flash(err.message, true);
+  } finally {
+    importButton.disabled = false;
+    importButton.textContent = originalText;
+  }
+});
+
 document.getElementById('exportBackupBtn').addEventListener('click', () => {
   const backup = { app: 'KhamisWeb menu backup', exportedAt: new Date().toISOString(), categories: categoriesCache };
   const blob = new Blob([JSON.stringify(backup, null, 2)], { type: 'application/json' });
