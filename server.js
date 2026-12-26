@@ -72,6 +72,22 @@ async function main() {
     })
   );
 
+  // ---- Branded QR image source (same-origin for reliable canvas export) ----
+  app.get('/qr-image.png', async (req, res) => {
+    try {
+      const target = `${req.protocol}://${req.get('host')}/`;
+      const qrUrl = `https://api.qrserver.com/v1/create-qr-code/?size=900x900&format=png&ecc=H&margin=18&data=${encodeURIComponent(target)}`;
+      const response = await fetch(qrUrl);
+      if (!response.ok) return res.status(502).send('QR image could not be generated');
+      res.set('Content-Type', 'image/png');
+      res.set('Cache-Control', 'no-store');
+      res.send(Buffer.from(await response.arrayBuffer()));
+    } catch (error) {
+      console.error('QR image generation failed:', error.message);
+      res.status(502).send('QR image could not be generated');
+    }
+  });
+
   // ---- Public QR sharing page ----
   app.get('/share', (req, res) => {
     res.set('Cache-Control', 'no-store');
