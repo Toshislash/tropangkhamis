@@ -9,6 +9,7 @@ const mongoSanitize = require('express-mongo-sanitize');
 
 const config = require('./config');
 const connectDB = require('./app/database');
+const seedAdmin = require('./app/seed-admin');
 const cache = require('./app/menu-cache');
 const { router: apiRouter, toUiShape } = require('./app/api-routes');
 const adminRouter = require('./app/admin-routes');
@@ -20,6 +21,9 @@ async function main() {
     throw new Error('SESSION_SECRET must be set to a random string of at least 32 characters.');
   }
   await connectDB();
+  // Create/reset the configured admin account automatically on every deployment/start.
+  // The password is stored only as a bcrypt hash in MongoDB.
+  await seedAdmin();
 
   const app = express();
   app.disable('x-powered-by');

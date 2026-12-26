@@ -3,7 +3,7 @@
 Responsive black-and-gold restaurant website with MongoDB-backed menu and protected admin panel.
 
 ## What changed
-- Removed the automatic/CLI seed system and starter seed files.
+- Automatically seeds the configured admin account during server startup/deployment.
 - Added **Upload old menu** to the admin toolbar.
 - Upload accepts the previous admin's JSON export backup (`{ "categories": [...] }`) or a plain JSON array of categories.
 - Import validates the whole file before replacing the current menu.
@@ -21,8 +21,8 @@ Set these variables on your host:
 ```bash
 MONGODB_URI="your-mongodb-connection-string"
 SESSION_SECRET="a-random-secret-at-least-32-characters-long"
-ADMIN_USERNAME="admin"
-ADMIN_PASSWORD="your-new-strong-password"
+ADMIN_USERNAME="khamis123"
+ADMIN_PASSWORD="khamis1234"
 NODE_ENV="production"
 PORT="3000"
 ```
@@ -33,17 +33,16 @@ Do not put live credentials into source files or commit them. Rotate the databas
 
 ```bash
 npm install
-npm run admin:reset
 npm start
 ```
 
-`npm run admin:reset` creates or updates the admin account using the exact `ADMIN_USERNAME` and `ADMIN_PASSWORD` environment variables. It is safe to run again if the login needs to be recovered. Use a password of at least 8 characters.
+On every server start/deployment, the app automatically creates or resets the admin account using `ADMIN_USERNAME` and `ADMIN_PASSWORD`. Defaults are username `khamis123` and password `khamis1234`. You can still run `npm run admin:reset` manually to reset it. Use a password of at least 8 characters.
 
 Then open:
 - Customer website: `https://YOUR-DOMAIN/`
 - Admin panel: `https://YOUR-DOMAIN/admin`
 
-**Login troubleshooting:** If the login says "Invalid username or password", the account in the connected MongoDB database does not match the configured environment values. Set `ADMIN_USERNAME` and `ADMIN_PASSWORD` on the same server that runs this app, run `npm run admin:reset` there, and restart the app. If you want the username shown in your screenshot, set `ADMIN_USERNAME=khamis1234` before running the command. Otherwise use the username you configured (default: `admin`). Never add a public login bypass or hard-code a default password.
+**Login troubleshooting:** If login fails, check the server startup logs for `[admin] Deployment seed ready`. Confirm the deployed service has a valid `MONGODB_URI` and `SESSION_SECRET` (at least 32 characters). The default login is `khamis123` / `khamis1234`; host environment variables override these defaults. The startup seed resets the configured account password each time the server starts. Change the password after first login if this is an internet-facing deployment.
 
 ## Upload your old menu
 1. Open `/admin` and sign in.
