@@ -1,0 +1,124 @@
+const path = require('path');
+const express = require('express');
+const session = require('express-session');
+const MongoStore = require('connect-mongo');
+const helmet = require('helmet');
+const compression = require('compression');
+const morgan = require('morgan');
+const mongoSanitize = require('express-mongo-sanitize');
+
+const config = require('./config');
+const connectDB = require('./app/database');
+const kioskTemplate = require('./app/kiosk-template');
+const cache = require('./app/menu-cache');
+const { router: apiRouter, toUiShape } = require('./app/api-routes');
+const adminRouter = require('./app/admin-routes');
+
+const PORT = config.PORT;
+
+async function main() {
+  await connectDB();
+  kioskTemplate.init(); // locate the menu-data slot inside the untouched UI once at boot
+
+  const app = express();
+  app.disable('x-powered-by');
+  // Correct client IPs behind a reverse proxy/load balancer - needed for
+  // the rate limiters and secure cookies to behave correctly in production.
+  app.set('trust proxy', 1);
+
+  app.use(
+    helmet({
+      // The kiosk bundle relies on an inline module script + inline styles,
+      // so we relax the default CSP just enough for that to keep working,
+      // without opening the door to arbitrary third-party scripts.
+      contentSecurityPolicy: {
+        directives: {
+          defaultSrc: ["'self'"],
+          scriptSrc: ["'self'", "'unsafe-inline'"],
+          styleSrc: ["'self'", "'unsafe-inline'"],
+          imgSrc: ["'self'", 'data:', 'blob:'],
+          fontSrc: ["'self'", 'data:'],
+          connectSrc: ["'self'"],
+        },
+      },
+    })
+  );
+  app.use(compression());
+  app.use(morgan(config.NODE_ENV === 'production' ? 'combined' : 'dev'));
+  app.use(express.json({ limit: '1mb' }));
+  app.use(express.urlencoded({ extended: true }));
+  // Strips any $ / . operators an attacker might slip into JSON bodies,
+  // so request data can never be (mis)interpreted as a MongoDB query.
+  app.use(mongoSanitize());
+
+  app.use(
+    session({
+      name: 'khamis.sid',
+      secret: config.SESSION_SECRET,
+      resave: false,
+      saveUninitialized: false,
+      store: MongoStore.create({ mongoUrl: config.MONGODB_URI }),
+      cookie: {
+        httpOnly: true,
+        sameSite: 'lax',
+        secure: config.NODE_ENV === 'production',
+        maxAge: 1000 * 60 * 60 * 8, // 8 hours
+      },
+    })
+  );
+
+  // ---- Public kiosk display (UI is byte-for-byte the original file;
+  //      only the menu data array is swapped out for live DB data) ----
+  app.get('/', async (req, res) => {
+    try {
+      const categories = await cache.getCategories();
+      const version = String(cache.getVersion());
+      const html = kioskTemplate.render(toUiShape(categories), version);
+      res.set('Cache-Control', 'no-store');
+      res.type('html').send(html);
+    } catch (err) {
+      console.error('[kiosk] render failed:', err);
+      res.status(500).send('Menu temporarily unavailable.');
+    }
+  });
+
+  // ---- Public read-only API (also used by the kiosk page itself) ----
+  app.use('/api', apiRouter);
+
+  // ---- Admin panel (static assets) + its protected API ----
+  app.use('/admin', express.static(path.join(__dirname, 'public', 'admin')));
+  app.use('/admin/api', adminRouter);
+
+  app.use((req, res) => {
+    res.status(404).send('Not found.');
+  });
+
+  const server = app.listen(PORT, () => {
+    console.log(`Khamis kiosk running: http://localhost:${PORT}`);
+    console.log(`Admin panel:          http://localhost:${PORT}/admin`);
+  });
+
+  // Close cleanly on a `pm2 restart` / `pm2 stop` / Ctrl-C instead of
+  // dropping in-flight requests and DB connections abruptly.
+  const mongoose = require('mongoose');
+  function shutdown(signal) {
+    console.log(`\n[server] ${signal} received, shutting down gracefully...`);
+    server.close(() => {
+      mongoose.connection.close(false).then(() => {
+        console.log('[server] Closed out remaining connections.');
+        process.exit(0);
+      });
+    });
+    setTimeout(() => {
+      console.error('[server] Forcing shutdown after timeout.');
+      process.exit(1);
+    }, 10000).unref();
+  }
+  process.on('SIGINT', () => shutdown('SIGINT'));
+  process.on('SIGTERM', () => shutdown('SIGTERM'));
+}
+
+main().catch((err) => {
+  console.error('Fatal startup error:', err);
+  process.exit(1);
+});
