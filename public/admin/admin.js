@@ -25,9 +25,9 @@ async function api(path, options = {}) {
     headers: { 'Content-Type': 'application/json' },
     ...options,
   });
-  if (res.status === 401) {
+  if (res.status === 401 && path !== '/login') {
     showLogin();
-    throw new Error('Not authenticated');
+    throw new Error('Your admin session has expired. Please log in again.');
   }
   const data = await res.json().catch(() => ({}));
   if (!res.ok) throw new Error(data.error || 'Request failed');

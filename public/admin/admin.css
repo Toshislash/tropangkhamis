@@ -1,12 +1,12 @@
 :root {
-  --bg: #0f1216;
-  --panel: #171b21;
-  --panel-2: #1e232b;
-  --border: #2a303a;
-  --text: #e8eaed;
-  --muted: #8d97a3;
-  --accent: #e3a33b;
-  --accent-2: #c6862a;
+  --bg: #0b0b09;
+  --panel: #12120f;
+  --panel-2: #1b1912;
+  --border: rgba(216,184,91,.24);
+  --text: #f4efdf;
+  --muted: #aaa38f;
+  --accent: #d8b85b;
+  --accent-2: #f0d98d;
   --danger: #e05d5d;
   --radius: 10px;
   font-size: 16px;
@@ -255,3 +255,13 @@ select:focus { border-color: var(--accent); }
   .category-head { padding: 12px; }
   .items { padding: 10px; }
 }
+
+/* Tropang Khamis brand finish */
+.login-card,.category-card,.modal{box-shadow:0 18px 55px rgba(0,0,0,.22);border-color:rgba(216,184,91,.22)}
+.login-card h1{font-family:Georgia,serif;color:#f0d98d;font-size:1.65rem}
+button.primary{background:#d8b85b;color:#17140b}
+button.primary:hover{background:#f0d98d}
+.topbar{background:#12120f;border-color:rgba(216,184,91,.22)}
+.topbar h1{font-family:Georgia,serif;color:#f0d98d}
+input[type="text"],input[type="password"],select{background:#1b1912;border-color:rgba(216,184,91,.2)}
+@media(max-width:640px){.login-card{padding:26px 22px}}
