@@ -259,62 +259,92 @@ searchBox.addEventListener('input', () => {
 categoryFilter.addEventListener('change', applySearchFilter);
 visibilityFilter.addEventListener('change', applySearchFilter);
 
-const importButton = document.getElementById('importBackupBtn');
 const importFile = document.getElementById('importBackupFile');
-
-importButton.addEventListener('click', () => {
-  importFile.value = '';
-  importFile.click();
-});
 
 importFile.addEventListener('change', async () => {
   const file = importFile.files && importFile.files[0];
   if (!file) return;
+
+  const inputLabel = importFile.closest('.import-file-label');
+  const originalLabel = inputLabel ? inputLabel.childNodes[0].textContent : '↑ Choose JSON Menu File';
+  const setLabel = (value) => {
+    if (inputLabel && inputLabel.childNodes[0]) inputLabel.childNodes[0].textContent = value;
+  };
+
   if (file.size > 8 * 1024 * 1024) {
     flash('File is too large. Maximum upload size is 8 MB.', true);
+    importFile.value = '';
     return;
   }
   if (!file.name.toLowerCase().endsWith('.json')) {
-    flash('Please choose a JSON menu backup file.', true);
+    flash('Choose a .json file from your phone or computer.', true);
+    importFile.value = '';
     return;
   }
+
   let parsed;
   try {
     parsed = JSON.parse(await file.text());
-  } catch {
-    flash('This file is not valid JSON.', true);
+  } catch (err) {
+    flash('Cannot read this file as JSON. Please choose a valid .json file.', true);
+    importFile.value = '';
     return;
   }
-  const categories = Array.isArray(parsed) ? parsed : parsed && parsed.categories;
-  if (!Array.isArray(categories) || !categories.length) {
-    flash('No menu categories found. Expected a JSON array or an object containing categories. Choose a Khamis menu backup JSON.', true);
-    return;
-  }
-  if (categories.some((c) => !c || typeof c !== 'object' || !String(c.title || '').trim() || !Array.isArray(c.items))) {
-    flash('Invalid menu structure. Every category needs a title and an items array.', true);
-    return;
-  }
-  const dishes = categories.reduce((n, c) => n + c.items.length, 0);
-  const confirmed = confirm(
-    `Import ${categories.length} categories and ${dishes} dishes from "${file.name}"?\\n\\nThis REPLACES the current website menu. Export a backup first if you need to keep the current menu.`
-  );
-  if (!confirmed) return;
 
-  importButton.disabled = true;
-  const originalText = importButton.textContent;
-  importButton.textContent = 'Uploading…';
+  // Accept a plain category array, the app's exported backup, or common wrappers.
+  const categories =
+    Array.isArray(parsed) ? parsed :
+    parsed && Array.isArray(parsed.categories) ? parsed.categories :
+    parsed && parsed.menu && Array.isArray(parsed.menu.categories) ? parsed.menu.categories :
+    parsed && Array.isArray(parsed.data) ? parsed.data : null;
+
+  if (!Array.isArray(categories) || !categories.length) {
+    flash('No menu categories found. JSON must contain categories with dishes/items.', true);
+    importFile.value = '';
+    return;
+  }
+  if (categories.some((c) => !c || typeof c !== 'object' || !String(c.title || c.name || '').trim() || !Array.isArray(c.items || c.dishes))) {
+    flash('Menu format not recognized. Each category needs a title/name and an items/dishes array.', true);
+    importFile.value = '';
+    return;
+  }
+
+  const normalizedCategories = categories.map((c) => ({
+    ...c,
+    title: c.title || c.name,
+    items: (c.items || c.dishes).map((item) => ({
+      ...item,
+      name: item.name || item.title,
+      price: item.price ?? item.amount ?? '',
+      desc: item.desc || item.description || '',
+    })),
+  }));
+
+  const dishes = normalizedCategories.reduce((n, c) => n + c.items.length, 0);
+  const confirmed = confirm(
+    `Import ${normalizedCategories.length} categories and ${dishes} dishes from "${file.name}"?\\n\\nThis REPLACES the current website menu. Export a backup first if you need to keep the current menu.`
+  );
+  if (!confirmed) {
+    importFile.value = '';
+    return;
+  }
+
+  importFile.disabled = true;
+  setLabel('Importing menu…');
+  flash(`Reading ${file.name}…`);
   try {
     const result = await api('/import-menu', {
       method: 'POST',
-      body: JSON.stringify({ categories }),
+      body: JSON.stringify({ categories: normalizedCategories }),
     });
     await loadCategories();
-    flash(`Menu imported: ${result.categories} categories, ${result.dishes} dishes.`);
+    flash(`Success! Imported ${result.categories} categories and ${result.dishes} dishes.`);
   } catch (err) {
-    flash(err.message, true);
+    flash(`Import failed: ${err.message}`, true);
   } finally {
-    importButton.disabled = false;
-    importButton.textContent = originalText;
+    importFile.disabled = false;
+    setLabel(originalLabel);
+    importFile.value = '';
   }
 });
 

@@ -267,3 +267,39 @@ input[type="text"],input[type="password"],select{background:#1b1912;border-color
 @media(max-width:640px){.login-card{padding:26px 22px}}
 
 .admin-logo{display:block;width:112px;height:112px;object-fit:cover;border-radius:50%;margin:0 auto 14px;border:2px solid #c8a85b;box-shadow:0 8px 28px rgba(0,0,0,.28)}
+
+
+/* Mobile-friendly JSON picker: use the real file input so Android opens Files directly. */
+.import-file-label {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 42px;
+  padding: 10px 14px;
+  border-radius: 8px;
+  cursor: pointer;
+  font: inherit;
+  font-weight: 600;
+  position: relative;
+}
+.import-file-label input[type="file"] {
+  display: block;
+  max-width: 100%;
+  min-width: 0;
+  margin-left: 8px;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+.import-file-label input[type="file"]::file-selector-button {
+  cursor: pointer;
+  border: 0;
+  border-radius: 6px;
+  padding: 7px 10px;
+  margin-right: 8px;
+  font-weight: 600;
+}
+@media (max-width: 640px) {
+  .import-file-label { width: 100%; flex-wrap: wrap; gap: 8px; }
+  .import-file-label input[type="file"] { width: 100%; }
+}
