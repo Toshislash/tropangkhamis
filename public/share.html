@@ -3,31 +3,112 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="theme-color" content="#0b0b09">
-<title>Share Tropang Khamis | QR Code</title>
+<meta name="theme-color" content="#11100d">
+<title>Discover Tropang Khamis | Scan & Explore</title>
 <style>
-*{box-sizing:border-box}body{margin:0;min-height:100vh;padding:24px;display:grid;place-items:center;background:#0b0b09;color:#f8f3e8;font-family:Arial,sans-serif}
-main{width:min(100%,480px);padding:34px 26px;text-align:center;border:1px solid #66502a;border-radius:22px;background:#15140f}
-.logo{width:90px;height:90px;object-fit:contain;border-radius:50%}h1{font-size:26px;margin:18px 0 8px}p{color:#c9c0ad;line-height:1.55}
-.qr-wrap{display:inline-block;background:#fff;padding:14px;border-radius:14px;margin:18px 0}.qr-wrap img{display:block;width:260px;height:260px;max-width:100%}
-a.btn{display:inline-block;margin:8px;padding:13px 20px;border-radius:30px;background:#d5ad61;color:#17130b;text-decoration:none;font-weight:700}
-.small{font-size:12px;color:#948b7a;overflow-wrap:anywhere}
+:root{--gold:#d7b875;--gold-deep:#a9843e;--ink:#15130f;--cream:#f8f5ed;--muted:#bdb5a5}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;padding:clamp(18px,4vw,42px);display:grid;place-items:center;background:radial-gradient(ellipse at 50% 0%,#332a19 0%,#171510 42%,#0b0b09 100%);color:var(--cream);font-family:Inter,Arial,sans-serif}
+main{width:min(100%,560px);text-align:center}
+.eyebrow{font-size:10px;letter-spacing:3px;text-transform:uppercase;color:var(--gold);font-weight:700}
+h1{font-family:Georgia,'Times New Roman',serif;font-weight:500;font-size:clamp(32px,7vw,48px);line-height:1.08;letter-spacing:-.6px;margin:13px 0 12px}
+.intro{max-width:420px;margin:0 auto 28px;color:#d0c8b9;font-size:15px;line-height:1.7}
+.poster{width:min(100%,410px);margin:0 auto 24px;padding:13px;background:linear-gradient(145deg,#fdfbf5,#eee5d2);border:1px solid var(--gold);border-radius:7px;box-shadow:0 24px 70px #0009;color:var(--ink)}
+.poster-inner{border:1px solid #c7ad76;padding:25px 17px 20px;position:relative}
+.brand{display:flex;align-items:center;justify-content:center;gap:12px;margin-bottom:21px}
+.brand img{width:66px;height:66px;object-fit:contain;border-radius:50%;background:#fff;border:1px solid var(--gold);padding:3px}
+.brand-name{font-family:Georgia,serif;font-size:22px;letter-spacing:1px;font-weight:bold}
+.tagline{font-size:9px;letter-spacing:2px;color:#80683d;margin-top:5px}
+.rule{height:1px;background:linear-gradient(90deg,transparent,#c8ad73,transparent);margin:0 auto 20px;max-width:260px}
+.qr-frame{width:min(100%,292px);aspect-ratio:1;margin:0 auto 19px;padding:9px;background:#fff;border:1px solid #c3a35f;outline:1px solid #dfd0ad;outline-offset:4px;border-radius:3px}
+#qrPreview{display:block;width:100%;height:100%;object-fit:contain}
+.scan{font-family:Georgia,serif;font-size:22px;font-weight:bold;letter-spacing:1.4px;margin:0 0 7px}
+.subscan{font-size:9px;color:#796747;letter-spacing:1.8px}
+.poster-footer{margin-top:21px;padding-top:13px;border-top:1px solid #d8c8a7;color:#80683d;font-size:9px;letter-spacing:1.6px;font-weight:700}
+.actions{display:flex;justify-content:center;gap:11px;flex-wrap:wrap}
+.btn{appearance:none;border:1px solid var(--gold);display:inline-flex;align-items:center;justify-content:center;gap:9px;min-height:48px;padding:0 22px;border-radius:3px;background:var(--gold);color:#17130b;text-decoration:none;font-weight:700;font-size:13px;letter-spacing:.2px;cursor:pointer;transition:transform .18s,background .18s}
+.btn:hover{transform:translateY(-2px);background:#e4ca91}
+.btn.secondary{background:transparent;color:var(--cream);border-color:#76613b}
+.btn:disabled{opacity:.65;cursor:wait;transform:none}
+.note{font-size:11px;color:#8f8779;margin:17px auto 0;overflow-wrap:anywhere}
+#error{color:#ffb5a8;font-size:13px;display:none}
+@media(max-width:420px){body{padding:20px 14px}.poster{padding:9px}.poster-inner{padding:20px 12px 17px}.brand-name{font-size:19px}.brand img{width:58px;height:58px}}
+@media print{body{background:#fff;padding:0;display:block}.eyebrow,h1,.intro,.actions,.note,#error{display:none!important}main{width:100%;padding:0}.poster{box-shadow:none;margin:0 auto;width:100%;max-width:410px;break-inside:avoid}}
 </style>
 </head>
-<body><main>
-<img class="logo" src="/assets/tropang-khamis-logo.jpg" alt="Tropang Khamis logo">
-<h1>Share Tropang Khamis</h1>
-<p>Scan this QR code to open our restaurant website and menu.</p>
-<div class="qr-wrap"><img id="qr" alt="QR code linking to the Tropang Khamis website"></div>
-<div><a class="btn" id="download" download="tropang-khamis-qr.png">Download QR Code</a><a class="btn" href="/">Visit Website</a></div>
-<p class="small" id="url"></p>
+<body>
+<main>
+  <div class="eyebrow">A taste worth sharing</div>
+  <h1>Bring Everyone<br>to the Table.</h1>
+  <p class="intro">Good food is better when shared. Scan to explore our menu, discover Tropang Khamis, and plan your next visit.</p>
+  <section class="poster" aria-label="Printable Tropang Khamis QR code">
+    <div class="poster-inner">
+      <div class="brand">
+        <img id="logo" src="/assets/tropang-khamis-logo.jpg" alt="Tropang Khamis logo">
+        <div><div class="brand-name">TROPANG KHAMIS</div><div class="tagline">GOOD FOOD · GOOD COMPANY</div></div>
+      </div>
+      <div class="rule"></div>
+      <div class="qr-frame"><img id="qrPreview" alt="Scan to visit the Tropang Khamis website"></div>
+      <div class="scan">SCAN TO EXPLORE</div>
+      <div class="subscan">EXPLORE OUR MENU · VISIT US</div>
+      <div class="poster-footer">GOOD FOOD. GREAT COMPANY. ALWAYS TROPANG KHAMIS.</div>
+    </div>
+  </section>
+  <div class="actions">
+    <button class="btn" id="download" disabled><span aria-hidden="true">↓</span> Preparing your QR code…</button>
+    <a class="btn secondary" href="/">Visit Website <span aria-hidden="true">↗</span></a>
+  </div>
+  <p id="error">We couldn't prepare your QR code. Please refresh the page and try again.</p>
+  <p class="note" id="url"></p>
 </main>
 <script>
-(() => {
+(async () => {
+  const qr = document.getElementById('qrPreview');
+  const download = document.getElementById('download');
   const target = window.location.origin + '/';
-  const image = 'https://api.qrserver.com/v1/create-qr-code/?size=600x600&format=png&margin=12&data=' + encodeURIComponent(target);
-  document.getElementById('qr').src = image;
-  document.getElementById('download').href = image;
   document.getElementById('url').textContent = target;
+  try {
+    const [qrImage, logoImage] = await Promise.all([
+      loadImage('/qr-image.png'),
+      loadImage('/assets/tropang-khamis-logo.jpg')
+    ]);
+    qr.src = '/qr-image.png';
+    const canvas = document.createElement('canvas');
+    canvas.width = 1200; canvas.height = 1500;
+    const ctx = canvas.getContext('2d');
+    ctx.fillStyle='#f8f5ed';ctx.fillRect(0,0,1200,1500);
+    ctx.strokeStyle='#b89650';ctx.lineWidth=8;ctx.strokeRect(24,24,1152,1452);
+    ctx.strokeStyle='#d8c18d';ctx.lineWidth=2;ctx.strokeRect(43,43,1114,1414);
+    ctx.save();ctx.beginPath();ctx.arc(600,174,66,0,Math.PI*2);ctx.fillStyle='#fff';ctx.fill();ctx.clip();
+    ctx.drawImage(logoImage,534,108,132,132);ctx.restore();
+    ctx.textAlign='center';ctx.fillStyle='#17130c';ctx.font='bold 58px Georgia';ctx.fillText('TROPANG KHAMIS',600,316);
+    ctx.fillStyle='#80683d';ctx.font='24px Arial';ctx.letterSpacing='5px';ctx.fillText('GOOD FOOD  ·  GOOD COMPANY',600,360);
+    ctx.fillStyle='#c8ad73';ctx.fillRect(365,405,470,2);
+    ctx.fillStyle='#fff';roundRect(ctx,205,455,790,790,18);ctx.fill();
+    ctx.strokeStyle='#c3a35f';ctx.lineWidth=6;roundRect(ctx,205,455,790,790,18);ctx.stroke();
+    ctx.drawImage(qrImage,235,485,730,730);
+    ctx.save();ctx.beginPath();ctx.arc(600,850,67,0,Math.PI*2);ctx.fillStyle='#fff';ctx.fill();
+    ctx.lineWidth=9;ctx.strokeStyle='#c3a35f';ctx.stroke();ctx.clip();
+    ctx.drawImage(logoImage,552,802,96,96);ctx.restore();
+    ctx.fillStyle='#17130c';ctx.font='bold 48px Georgia';ctx.fillText('SCAN TO EXPLORE',600,1340);
+    ctx.fillStyle='#796747';ctx.font='22px Arial';ctx.letterSpacing='3px';ctx.fillText('EXPLORE OUR MENU  ·  VISIT US',600,1384);
+    ctx.fillStyle='#80683d';ctx.font='bold 17px Arial';ctx.fillText('GOOD FOOD. GREAT COMPANY. ALWAYS TROPANG KHAMIS.',600,1450);
+    download.disabled=false;download.innerHTML='<span aria-hidden="true">↓</span> Download Branded QR';
+    download.addEventListener('click',()=>{
+      canvas.toBlob(blob=>{
+        if(!blob)return;
+        const url=URL.createObjectURL(blob);const a=document.createElement('a');
+        a.href=url;a.download='tropang-khamis-branded-qr.png';
+        document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1500);
+      },'image/png');
+    });
+  } catch(e) {
+    console.error(e);document.getElementById('error').style.display='block';
+    download.textContent='QR code unavailable';
+  }
+  function loadImage(src){return new Promise((resolve,reject)=>{const img=new Image();img.onload=()=>resolve(img);img.onerror=reject;img.src=src;});}
+  function roundRect(ctx,x,y,w,h,r){ctx.beginPath();ctx.moveTo(x+r,y);ctx.arcTo(x+w,y,x+w,y+h,r);ctx.arcTo(x+w,y+h,x,y+h,r);ctx.arcTo(x,y+h,x,y,r);ctx.arcTo(x,y,x+w,y,r);ctx.closePath();}
 })();
-</script></body></html>
+</script>
+</body>
+</html>
