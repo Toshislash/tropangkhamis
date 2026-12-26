@@ -88,7 +88,7 @@ router.post('/change-password', async (req, res) => {
 // ---------- Import an existing menu backup ----------
 router.post('/import-menu', async (req, res) => {
   try {
-    const incoming = Array.isArray(req.body) ? req.body : req.body && req.body.categories;
+    const incoming = Array.isArray(req.body) ? req.body : req.body && (req.body.categories || (req.body.menu && req.body.menu.categories) || req.body.data);
     if (!Array.isArray(incoming) || incoming.length === 0) {
       return res.status(400).json({ error: 'Invalid menu file. Expected a JSON array or an exported backup with a categories array.' });
     }
@@ -98,22 +98,22 @@ router.post('/import-menu', async (req, res) => {
 
     const seen = new Set();
     const normalized = incoming.map((raw, index) => {
-      const title = String(raw.title || '').trim();
+      const title = String(raw.title || raw.name || '').trim();
       const id = String(raw.id || title.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '')).trim().toLowerCase();
       if (!title || !id || !/^[a-z0-9-]+$/.test(id)) {
         throw new Error(`Category ${index + 1} needs a valid title and ID.`);
       }
       if (seen.has(id)) throw new Error(`Duplicate category ID: ${id}`);
       seen.add(id);
-      const rawItems = Array.isArray(raw.items) ? raw.items : [];
+      const rawItems = Array.isArray(raw.items) ? raw.items : (Array.isArray(raw.dishes) ? raw.dishes : []);
       if (rawItems.length > 1000) throw new Error(`Category "${title}" has too many dishes.`);
       const items = rawItems.map((item, itemIndex) => {
-        const name = String(item.name || '').trim();
-        const price = String(item.price || '').trim();
+        const name = String(item.name || item.title || '').trim();
+        const price = String(item.price ?? item.amount ?? '').trim();
         if (!name || !price) throw new Error(`Dish ${itemIndex + 1} in "${title}" needs a name and price.`);
         return {
           name, price,
-          desc: String(item.desc || '').trim(),
+          desc: String(item.desc || item.description || '').trim(),
           order: Number.isFinite(Number(item.order)) ? Number(item.order) : itemIndex,
           active: item.active !== false,
         };
