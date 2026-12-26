@@ -41,7 +41,7 @@ async function main() {
           defaultSrc: ["'self'"],
           scriptSrc: ["'self'", "'unsafe-inline'"],
           styleSrc: ["'self'", "'unsafe-inline'"],
-          imgSrc: ["'self'", 'data:', 'blob:'],
+          imgSrc: ["'self'", 'data:', 'blob:', 'https://api.qrserver.com'],
           fontSrc: ["'self'", 'data:'],
           connectSrc: ["'self'"],
         },
@@ -71,6 +71,12 @@ async function main() {
       },
     })
   );
+
+  // ---- Public QR sharing page ----
+  app.get('/share', (req, res) => {
+    res.set('Cache-Control', 'no-store');
+    res.sendFile(path.join(__dirname, 'public', 'share.html'));
+  });
 
   // ---- Public restaurant website ----
   app.get('/', (req, res) => {
