@@ -1,0 +1,562 @@
+[
+  {
+    "id": "beef",
+    "title": "BEEF MENU",
+    "hasFreeRice": true,
+    "items": [
+      {
+        "name": "BEEF BULALO",
+        "price": "50 SAR ONLY",
+        "desc": "Classic beef shank soup with corn & cabbage",
+        "order": 0
+      },
+      {
+        "name": "BEEF NILAGA",
+        "price": "35 SAR SOLO / FAMILY 50 SAR ONLY",
+        "desc": "Boiled beef soup with potatoes & cabbage",
+        "order": 1
+      },
+      {
+        "name": "BEEF SINIGANG",
+        "price": "35 / 50",
+        "desc": "Tamarind sour beef soup with vegetables",
+        "order": 2
+      },
+      {
+        "name": "BEEF STEAK",
+        "price": "35 / 50",
+        "desc": "Bistek Tagalog with onions",
+        "order": 3
+      },
+      {
+        "name": "BEEF PARES",
+        "price": "35 / 50",
+        "desc": "Braised beef in sweet-savory sauce",
+        "order": 4
+      },
+      {
+        "name": "BEEF BLACK PEPPER SAUCE",
+        "price": "35 / 50",
+        "desc": "Stir-fried beef in black pepper sauce",
+        "order": 5
+      },
+      {
+        "name": "BEEF BROCCOLI",
+        "price": "35 / 50",
+        "desc": "Stir-fried beef with fresh broccoli",
+        "order": 6
+      },
+      {
+        "name": "BEEF OYSTER",
+        "price": "35 / 50",
+        "desc": "Beef in oyster sauce stir-fry",
+        "order": 7
+      },
+      {
+        "name": "BEEF KARE KARE",
+        "price": "35 / 50",
+        "desc": "Peanut sauce beef stew with vegetables",
+        "order": 8
+      },
+      {
+        "name": "BEEF AMPALAYA",
+        "price": "35 / 50",
+        "desc": "Beef with bitter gourd",
+        "order": 9
+      },
+      {
+        "name": "BEEF MENUDO",
+        "price": "35 / 50",
+        "desc": "Beef menudo in tomato sauce",
+        "order": 10
+      },
+      {
+        "name": "BEEF AFRITADA",
+        "price": "35 / 50",
+        "desc": "Beef afritada in tomato sauce",
+        "order": 11
+      },
+      {
+        "name": "BEEF CURRY",
+        "price": "35 / 50",
+        "desc": "Coconut curry beef stew",
+        "order": 12
+      },
+      {
+        "name": "BEEF PAN FRIED W/ CHILLI",
+        "price": "35 / 50",
+        "desc": "Spicy pan-fried beef with chili",
+        "order": 13
+      },
+      {
+        "name": "PAPAITAN",
+        "price": "35 / 50",
+        "desc": "Hearty beef innards broth",
+        "order": 14
+      },
+      {
+        "name": "BOPIS",
+        "price": "35 / 50",
+        "desc": "Spicy chopped beef bopis",
+        "order": 15
+      }
+    ],
+    "order": 0
+  },
+  {
+    "id": "chicken",
+    "title": "CHICKEN MENU",
+    "hasFreeRice": true,
+    "items": [
+      {
+        "name": "CHICKEN MENUDO",
+        "price": "30 SAR SOLO / FAMILY 45 SAR ONLY",
+        "desc": "Chicken menudo in tomato sauce",
+        "order": 0
+      },
+      {
+        "name": "CHICKEN AFRITADA",
+        "price": "30 / 45",
+        "desc": "Chicken afritada in tomato sauce",
+        "order": 1
+      },
+      {
+        "name": "CHICKEN CALDERETA",
+        "price": "30 / 45",
+        "desc": "Chicken caldereta with vegetables",
+        "order": 2
+      },
+      {
+        "name": "CHICKEN TINOLA",
+        "price": "30 / 45",
+        "desc": "Ginger chicken soup with papaya & greens",
+        "order": 3
+      },
+      {
+        "name": "CHICKEN SINIGANG / SINAMPALUKAN",
+        "price": "30 / 45",
+        "desc": "Tamarind sour chicken soup with vegetables",
+        "order": 4
+      },
+      {
+        "name": "FRIED GARLIC CHICKEN",
+        "price": "25 SAR ONLY",
+        "desc": "Crispy garlic chicken",
+        "order": 5
+      },
+      {
+        "name": "CHICKEN CURRY",
+        "price": "30 / 45",
+        "desc": "Coconut curry chicken stew",
+        "order": 6
+      },
+      {
+        "name": "CHICKEN BROCCOLI",
+        "price": "30 / 45",
+        "desc": "Stir-fried chicken with fresh broccoli",
+        "order": 7
+      },
+      {
+        "name": "CHICKEN AMPALAYA",
+        "price": "30 / 45",
+        "desc": "Chicken with bitter gourd",
+        "order": 8
+      },
+      {
+        "name": "CHICKEN SALT & PEPPER SAUCE",
+        "price": "30 / 45",
+        "desc": "Crispy chicken in salt & pepper sauce",
+        "order": 9
+      },
+      {
+        "name": "CHICKEN INASAL",
+        "price": "30 / 45",
+        "desc": "Grilled chicken inasal with calamansi",
+        "order": 10
+      },
+      {
+        "name": "CHICKEN BICOL EXPRESS",
+        "price": "30 / 45",
+        "desc": "Spicy chicken in coconut cream",
+        "order": 11
+      }
+    ],
+    "order": 1
+  },
+  {
+    "id": "seafood",
+    "title": "SEAFOOD & FISH MENU",
+    "hasFreeRice": true,
+    "items": [
+      {
+        "name": "SINIGANG NA BANGUS",
+        "price": "35 SAR / FAMILY 50 SAR ONLY",
+        "desc": "Tamarind sour milkfish soup with vegetables",
+        "order": 0
+      },
+      {
+        "name": "SINIGANG NA TUNA",
+        "price": "35 / 50",
+        "desc": "Tamarind sour tuna soup with vegetables",
+        "order": 1
+      },
+      {
+        "name": "SINIGANG HIPON",
+        "price": "35 / 50",
+        "desc": "Tamarind sour shrimp soup with vegetables",
+        "order": 2
+      },
+      {
+        "name": "SINIGANG SALMON",
+        "price": "50 SAR ONLY",
+        "order": 3
+      },
+      {
+        "name": "FISH FILLET SWEET AND SOUR",
+        "price": "35 / 50",
+        "desc": "Crispy fish fillet with sweet & sour sauce",
+        "order": 4
+      },
+      {
+        "name": "SHRIMP SWEET AND SOUR",
+        "price": "35 / 50",
+        "desc": "Crispy shrimp with sweet & sour sauce",
+        "order": 5
+      },
+      {
+        "name": "GARLIC BUTTER SHRIMP",
+        "price": "35 / 50",
+        "desc": "Shrimp cooked in garlic butter sauce",
+        "order": 6
+      },
+      {
+        "name": "TEMPURA",
+        "price": "35 / 50",
+        "desc": "Crispy battered shrimp & vegetables",
+        "order": 7
+      },
+      {
+        "name": "CALAMARIS FISH FILLET TOFU",
+        "price": "35 / 50",
+        "desc": "Crispy fish fillet with tofu in savory sauce",
+        "order": 8
+      },
+      {
+        "name": "DAING BANGUS",
+        "price": "35 SAR ONLY",
+        "desc": "Sun-dried milkfish served fried",
+        "order": 9
+      }
+    ],
+    "order": 2
+  },
+  {
+    "id": "vegetables",
+    "title": "VEGETABLES MENU",
+    "hasFreeRice": true,
+    "items": [
+      {
+        "name": "CHOPSUEY",
+        "price": "30 SAR ONLY",
+        "desc": "Mixed vegetables stir-fry",
+        "order": 0
+      },
+      {
+        "name": "PINAKBET",
+        "price": "30 SAR ONLY",
+        "desc": "Ilocano vegetable stew with bagoong",
+        "order": 1
+      },
+      {
+        "name": "GINATAANG SITAW AT KALABASA",
+        "price": "30 SAR ONLY",
+        "desc": "String beans & squash in coconut milk",
+        "order": 2
+      },
+      {
+        "name": "GINATAANG LANGKA",
+        "price": "30 SAR ONLY",
+        "desc": "Young jackfruit in coconut milk",
+        "order": 3
+      },
+      {
+        "name": "TORTANG TALONG",
+        "price": "20 SAR ONLY",
+        "desc": "Eggplant omelette",
+        "order": 4
+      },
+      {
+        "name": "GINISANG AMPALAYA",
+        "price": "20 SAR ONLY",
+        "desc": "Sauteed bitter gourd with egg",
+        "order": 5
+      },
+      {
+        "name": "GINISANG MONGGO",
+        "price": "30 SAR ONLY",
+        "desc": "Sauteed mung beans with vegetables",
+        "order": 6
+      },
+      {
+        "name": "LAING",
+        "price": "30 SAR ONLY",
+        "desc": "Taro leaves in coconut milk",
+        "order": 7
+      }
+    ],
+    "order": 3
+  },
+  {
+    "id": "breakfast",
+    "title": "BREAKFAST MENU (SILOG)",
+    "hasFreeRice": true,
+    "items": [
+      {
+        "name": "TAPSILOG",
+        "price": "30 SAR ONLY",
+        "desc": "Beef tapa with garlic rice & egg",
+        "order": 0
+      },
+      {
+        "name": "LONGSILOG",
+        "price": "25 SAR ONLY",
+        "desc": "Sweet longganisa with garlic rice & egg",
+        "order": 1
+      },
+      {
+        "name": "TOCILOG",
+        "price": "25 SAR ONLY",
+        "desc": "Sweet pork tocino with garlic rice & egg",
+        "order": 2
+      },
+      {
+        "name": "HOTSILOG",
+        "price": "25 SAR ONLY",
+        "desc": "Hotdog with garlic rice & egg",
+        "order": 3
+      },
+      {
+        "name": "CORN SILOG",
+        "price": "25 SAR ONLY",
+        "desc": "Corned beef with garlic rice & egg",
+        "order": 4
+      },
+      {
+        "name": "SPAM SILOG",
+        "price": "25 SAR ONLY",
+        "desc": "Spam with garlic rice & egg",
+        "order": 5
+      },
+      {
+        "name": "DAING SILOG",
+        "price": "30 SAR ONLY",
+        "desc": "Fried dried fish",
+        "order": 6
+      }
+    ],
+    "order": 4
+  },
+  {
+    "id": "pancit",
+    "title": "PANCIT MENU",
+    "hasFreeRice": true,
+    "items": [
+      {
+        "name": "PANCIT MIX",
+        "price": "35 SAR ONLY",
+        "desc": "Mixed noodles with pork, shrimp, and vegetables",
+        "order": 0
+      },
+      {
+        "name": "PANCIT BIHON",
+        "price": "30 SAR ONLY",
+        "desc": "Rice vermicelli noodles with chicken and vegetables",
+        "order": 1
+      },
+      {
+        "name": "PANCIT CANTON",
+        "price": "30 SAR ONLY",
+        "desc": "Stir-fried egg noodles with pork and mixed vegetables",
+        "order": 2
+      },
+      {
+        "name": "PANCIT SOTANGHON GUISADO",
+        "price": "35 SAR ONLY",
+        "desc": "Stir-fried glass noodles with chicken and vegetables",
+        "order": 3
+      }
+    ],
+    "order": 5
+  },
+  {
+    "id": "lomi",
+    "title": "LOMI & MAMI MENU",
+    "hasFreeRice": true,
+    "items": [
+      {
+        "name": "BEEF LOMI",
+        "price": "35 SAR ONLY",
+        "desc": "Thick beef lomi soup with meatballs, cabbage, and egg",
+        "order": 0
+      },
+      {
+        "name": "CHICKEN LOMI",
+        "price": "30 SAR ONLY",
+        "desc": "Thick chicken lomi soup with cabbage and egg",
+        "order": 1
+      },
+      {
+        "name": "BEEF MAMI",
+        "price": "35 SAR ONLY",
+        "desc": "Classic beef mami with tender beef and green onions",
+        "order": 2
+      },
+      {
+        "name": "CHICKEN MAMI",
+        "price": "30 SAR ONLY",
+        "desc": "Classic chicken mami with chicken and scallions",
+        "order": 3
+      }
+    ],
+    "order": 6
+  },
+  {
+    "id": "sizzling",
+    "title": "SIZZLING MENU",
+    "hasFreeRice": true,
+    "items": [
+      {
+        "name": "CHICKEN SISIG",
+        "price": "35 SAR ONLY",
+        "desc": "Sizzling chopped chicken with onions, chili & calamansi",
+        "order": 0
+      },
+      {
+        "name": "BEEF SISIG",
+        "price": "35 SAR ONLY",
+        "desc": "Sizzling beef with onions, chili & liver sauce",
+        "order": 1
+      },
+      {
+        "name": "TOFU/TOKWA SISIG",
+        "price": "30 SAR ONLY",
+        "desc": "Crispy tofu with onions, chili & soy-calamansi",
+        "order": 2
+      },
+      {
+        "name": "SQUID SPICY",
+        "price": "35 SAR ONLY",
+        "desc": "Spicy grilled squid in chili garlic sauce",
+        "order": 3
+      },
+      {
+        "name": "SHRIMP GAMBAS",
+        "price": "35 SAR ONLY",
+        "desc": "Garlic shrimp sizzling in olive oil & chili",
+        "order": 4
+      },
+      {
+        "name": "SZECHUAN SHRIMP",
+        "price": "35 SAR ONLY",
+        "desc": "Spicy Szechuan shrimp with peppers & sesame",
+        "order": 5
+      },
+      {
+        "name": "BANGUS BELLY TAUSI SAUCE",
+        "price": "35 SAR ONLY",
+        "desc": "Sizzling milkfish belly in fermented black bean sauce",
+        "order": 6
+      },
+      {
+        "name": "CHICKEN W/ VEGETABLE SPRING ROLL/SHANGHAI",
+        "price": "25 SAR ONLY",
+        "desc": "Crispy chicken served with vegetable spring rolls",
+        "order": 7
+      },
+      {
+        "name": "SIOMAI",
+        "price": "20 SAR ONLY",
+        "desc": "Steamed pork dumplings with soy-chili dip",
+        "order": 8
+      }
+    ],
+    "order": 7
+  },
+  {
+    "id": "rice",
+    "title": "FRIED RICE MENU",
+    "hasFreeRice": false,
+    "items": [
+      {
+        "name": "GARLIC FRIED RICE",
+        "price": "10 SAR ONLY",
+        "desc": "Fragrant garlic fried rice with scallions",
+        "order": 0
+      },
+      {
+        "name": "VEGETABLES FRIED RICE",
+        "price": "10 SAR ONLY",
+        "desc": "Mixed vegetables fried rice with peas & carrots",
+        "order": 1
+      },
+      {
+        "name": "GARLIC RICE",
+        "price": "7 SAR ONLY",
+        "desc": "Classic garlic butter rice",
+        "order": 2
+      },
+      {
+        "name": "SEAFOOD FRIED RICE",
+        "price": "10 SAR ONLY",
+        "desc": "Seafood fried rice with shrimp & calamari",
+        "order": 3
+      }
+    ],
+    "order": 8
+  },
+  {
+    "id": "drinks",
+    "title": "DRINKS / DESSERT",
+    "hasFreeRice": false,
+    "items": [
+      {
+        "name": "HALO-HALO",
+        "price": "20 SAR ONLY",
+        "desc": "Filipino shaved ice with beans, fruits & ice cream",
+        "order": 0
+      },
+      {
+        "name": "LECHE FLAN",
+        "price": "15 SAR ONLY",
+        "desc": "Classic caramel custard dessert",
+        "order": 1
+      },
+      {
+        "name": "COCA COLA",
+        "price": "3 SAR ONLY",
+        "order": 2
+      },
+      {
+        "name": "PEPSI",
+        "price": "3 SAR ONLY",
+        "order": 3
+      },
+      {
+        "name": "MOUNTAIN DEW",
+        "price": "3 SAR ONLY",
+        "order": 4
+      },
+      {
+        "name": "ROYAL",
+        "price": "3 SAR ONLY",
+        "order": 5
+      },
+      {
+        "name": "WATER",
+        "price": "1 SAR ONLY",
+        "order": 6
+      }
+    ],
+    "order": 9
+  }
+]
