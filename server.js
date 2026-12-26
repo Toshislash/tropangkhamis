@@ -46,7 +46,7 @@ async function main() {
   );
   app.use(compression());
   app.use(morgan(config.NODE_ENV === 'production' ? 'combined' : 'dev'));
-  app.use(express.json({ limit: '1mb' }));
+  app.use(express.json({ limit: '8mb' }));
   app.use(express.urlencoded({ extended: true }));
   // Strips any $ / . operators an attacker might slip into JSON bodies,
   // so request data can never be (mis)interpreted as a MongoDB query.

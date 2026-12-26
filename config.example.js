@@ -1,12 +1,10 @@
-// Copy this file to config.js and fill in your real values.
-// config.js itself is in .gitignore so your real credentials never get
-// committed to version control - only this example template is tracked.
-
+// Copy to config.js or set these values as hosting environment variables.
+// Never commit real database credentials or passwords.
 module.exports = {
-  MONGODB_URI: 'mongodb+srv://USER:PASSWORD@cluster.mongodb.net/khamisweb?retryWrites=true&w=majority',
-  PORT: 3000,
-  NODE_ENV: 'production',
-  SESSION_SECRET: 'change-this-to-a-long-random-string-before-deploying',
-  ADMIN_USERNAME: 'admin',
-  ADMIN_PASSWORD: 'ChangeMe123!',
+  MONGODB_URI: process.env.MONGODB_URI || '',
+  PORT: Number(process.env.PORT || 3000),
+  NODE_ENV: process.env.NODE_ENV || 'production',
+  SESSION_SECRET: process.env.SESSION_SECRET || '',
+  ADMIN_USERNAME: process.env.ADMIN_USERNAME || 'admin',
+  ADMIN_PASSWORD: process.env.ADMIN_PASSWORD || '',
 };
