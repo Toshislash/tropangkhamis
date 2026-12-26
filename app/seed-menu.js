@@ -5,38 +5,54 @@ const config = require('../config');
 const Category = require('./category-model');
 
 async function run() {
-  const uri = config.MONGODB_URI;
-  if (!uri) {
-    console.error('MONGODB_URI not set in config.js');
-    process.exit(1);
-  }
+  if (!config.MONGODB_URI) throw new Error('MONGODB_URI is missing. Set it in the hosting environment.');
+  await mongoose.connect(config.MONGODB_URI, { serverSelectionTimeoutMS: 15000 });
+  console.log(`[seed] Connected to database: ${mongoose.connection.name}`);
 
-  await mongoose.connect(uri);
-  console.log('Connected to MongoDB:', mongoose.connection.name);
+  const seedPath = path.join(__dirname, 'menu-seed.json');
+  const seed = JSON.parse(fs.readFileSync(seedPath, 'utf8'));
+  if (!Array.isArray(seed) || !seed.length) throw new Error('menu-seed.json is empty or invalid.');
 
-  const existing = await Category.countDocuments();
-  if (existing > 0) {
-    console.log(`Database already has ${existing} categories.`);
-    console.log('Run with --force to wipe and reseed: node seed/seed.js --force');
-    if (!process.argv.includes('--force')) {
-      await mongoose.disconnect();
-      return;
-    }
+  if (process.argv.includes('--force')) {
+    console.warn('[seed] --force selected: replacing all menu categories and dishes.');
     await Category.deleteMany({});
-    console.log('Existing categories deleted.');
+    await Category.insertMany(seed);
+    console.log(`[seed] Replaced menu with ${seed.length} categories and ${seed.reduce((n,c)=>n+c.items.length,0)} dishes.`);
+    return;
   }
 
-  const raw = fs.readFileSync(path.join(__dirname, 'menu-seed.json'), 'utf8');
-  const data = JSON.parse(raw);
+  // Safe default: fill missing categories and missing dishes without overwriting
+  // edits already made by the restaurant admin.
+  let addedCategories = 0;
+  let addedItems = 0;
+  for (const source of seed) {
+    let category = await Category.findOne({ id: source.id });
+    if (!category) {
+      await Category.create(source);
+      addedCategories++;
+      addedItems += source.items.length;
+      continue;
+    }
 
-  await Category.insertMany(data);
-  console.log(`Seeded ${data.length} categories.`);
+    const known = new Set(category.items.map(item => item.name.trim().toLowerCase()));
+    for (const item of source.items) {
+      if (!known.has(item.name.trim().toLowerCase())) {
+        category.items.push(item);
+        addedItems++;
+      }
+    }
+    await category.save();
+  }
 
-  await mongoose.disconnect();
-  console.log('Done.');
+  const totalCategories = await Category.countDocuments();
+  const totals = await Category.aggregate([
+    { $unwind: '$items' }, { $count: 'count' }
+  ]);
+  console.log(`[seed] Complete. Added ${addedCategories} categories and ${addedItems} missing dishes.`);
+  console.log(`[seed] Database now contains ${totalCategories} categories and ${(totals[0] && totals[0].count) || 0} dishes.`);
+  console.log('[seed] Existing category titles, prices, descriptions, and visibility were preserved.');
 }
 
-run().catch((err) => {
-  console.error('Seed failed:', err);
-  process.exit(1);
-});
+run()
+  .catch(err => { console.error('[seed] Failed:', err.message); process.exitCode = 1; })
+  .finally(async () => { if (mongoose.connection.readyState) await mongoose.disconnect(); });
