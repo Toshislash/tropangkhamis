@@ -1,9 +1,8 @@
-// Runtime configuration. Set these as environment variables on your host.
 module.exports = {
-  MONGODB_URI: process.env.MONGODB_URI || '',
-  PORT: Number(process.env.PORT || 3000),
-  NODE_ENV: process.env.NODE_ENV || 'development',
-  SESSION_SECRET: process.env.SESSION_SECRET || '',
-  ADMIN_USERNAME: process.env.ADMIN_USERNAME || 'admin',
-  ADMIN_PASSWORD: process.env.ADMIN_PASSWORD || '',
+  MONGODB_URI: 'mongodb+srv://toshidev0:zcode22107@dbtxt.3dxoaud.mongodb.net/khamisweb',
+  PORT: 3000,
+  NODE_ENV: 'production',
+  SESSION_SECRET: '3UcIQcihEOrd0JyFeKjH6etr1UJYrdaXecdhmwDrHo_XF1k9XA_xK-1BzTthlTZc',
+  ADMIN_USERNAME: 'admin',
+  ADMIN_PASSWORD: 'khamis123',
 };
