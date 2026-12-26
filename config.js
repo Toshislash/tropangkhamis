@@ -3,6 +3,6 @@ module.exports = {
   PORT: 3000,
   NODE_ENV: 'production',
   SESSION_SECRET: '3UcIQcihEOrd0JyFeKjH6etr1UJYrdaXecdhmwDrHo_XF1k9XA_xK-1BzTthlTZc',
-  ADMIN_USERNAME: 'admin',
+  ADMIN_USERNAME: 'khamis1234',
   ADMIN_PASSWORD: 'khamis123',
 };
