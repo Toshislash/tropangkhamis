@@ -85,6 +85,62 @@ router.post('/change-password', async (req, res) => {
   res.json({ ok: true });
 });
 
+// ---------- Import an existing menu backup ----------
+router.post('/import-menu', async (req, res) => {
+  try {
+    const incoming = Array.isArray(req.body) ? req.body : req.body && req.body.categories;
+    if (!Array.isArray(incoming) || incoming.length === 0) {
+      return res.status(400).json({ error: 'Invalid menu file. Expected a JSON array or an exported backup with a categories array.' });
+    }
+    if (incoming.length > 100) {
+      return res.status(400).json({ error: 'Menu file contains too many categories (maximum 100).' });
+    }
+
+    const seen = new Set();
+    const normalized = incoming.map((raw, index) => {
+      const title = String(raw.title || '').trim();
+      const id = String(raw.id || title.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '')).trim().toLowerCase();
+      if (!title || !id || !/^[a-z0-9-]+$/.test(id)) {
+        throw new Error(`Category ${index + 1} needs a valid title and ID.`);
+      }
+      if (seen.has(id)) throw new Error(`Duplicate category ID: ${id}`);
+      seen.add(id);
+      const rawItems = Array.isArray(raw.items) ? raw.items : [];
+      if (rawItems.length > 1000) throw new Error(`Category "${title}" has too many dishes.`);
+      const items = rawItems.map((item, itemIndex) => {
+        const name = String(item.name || '').trim();
+        const price = String(item.price || '').trim();
+        if (!name || !price) throw new Error(`Dish ${itemIndex + 1} in "${title}" needs a name and price.`);
+        return {
+          name, price,
+          desc: String(item.desc || '').trim(),
+          order: Number.isFinite(Number(item.order)) ? Number(item.order) : itemIndex,
+          active: item.active !== false,
+        };
+      });
+      return {
+        id, title,
+        hasFreeRice: !!raw.hasFreeRice,
+        order: Number.isFinite(Number(raw.order)) ? Number(raw.order) : index,
+        active: raw.active !== false,
+        items,
+      };
+    });
+
+    const totalItems = normalized.reduce((sum, category) => sum + category.items.length, 0);
+    if (totalItems > 5000) return res.status(400).json({ error: 'Menu file exceeds 5,000 dishes.' });
+
+    // Explicit import replaces the current menu. All validation happens first,
+    // so malformed uploads never erase the existing menu.
+    await Category.deleteMany({});
+    await Category.insertMany(normalized);
+    cache.invalidate();
+    res.json({ ok: true, categories: normalized.length, dishes: totalItems });
+  } catch (err) {
+    res.status(400).json({ error: err.message || 'Could not import this menu file.' });
+  }
+});
+
 // ---------- Categories ----------
 
 router.get('/categories', async (req, res) => {

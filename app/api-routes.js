@@ -8,7 +8,7 @@ const router = express.Router();
 // dropping internal fields (_id, timestamps) the UI never expected.
 function toUiShape(categories) {
   return categories
-    .filter((c) => c.active)
+    .filter((c) => c.active !== false)
     .sort((a, b) => a.order - b.order)
     .map((c) => {
       const shaped = {
@@ -16,7 +16,7 @@ function toUiShape(categories) {
         title: c.title,
         hasFreeRice: !!c.hasFreeRice,
         items: c.items
-          .filter((it) => it.active)
+          .filter((it) => it.active !== false)
           .sort((a, b) => a.order - b.order)
           .map((it) => ({ name: it.name, price: it.price, desc: it.desc })),
       };
