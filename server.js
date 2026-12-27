@@ -21,21 +21,14 @@ async function main() {
     throw new Error('SESSION_SECRET must be set to a random string of at least 32 characters.');
   }
   await connectDB();
-  // Create/reset the configured admin account automatically on every deployment/start.
-  // The password is stored only as a bcrypt hash in MongoDB.
   await seedAdmin();
 
   const app = express();
   app.disable('x-powered-by');
-  // Correct client IPs behind a reverse proxy/load balancer - needed for
-  // the rate limiters and secure cookies to behave correctly in production.
-  app.set('trust proxy', 1);
+  if (config.NODE_ENV === 'production') app.set('trust proxy', 1);
 
   app.use(
     helmet({
-      // The kiosk bundle relies on an inline module script + inline styles,
-      // so we relax the default CSP just enough for that to keep working,
-      // without opening the door to arbitrary third-party scripts.
       contentSecurityPolicy: {
         directives: {
           defaultSrc: ["'self'"],
@@ -52,8 +45,6 @@ async function main() {
   app.use(morgan(config.NODE_ENV === 'production' ? 'combined' : 'dev'));
   app.use(express.json({ limit: '8mb' }));
   app.use(express.urlencoded({ extended: true }));
-  // Strips any $ / . operators an attacker might slip into JSON bodies,
-  // so request data can never be (mis)interpreted as a MongoDB query.
   app.use(mongoSanitize());
 
   app.use(
@@ -71,8 +62,6 @@ async function main() {
       },
     })
   );
-
-  // ---- Branded QR image source (same-origin for reliable canvas export) ----
   app.get('/qr-image.png', async (req, res) => {
     try {
       const target = `${req.protocol}://${req.get('host')}/`;
@@ -87,14 +76,10 @@ async function main() {
       res.status(502).send('QR image could not be generated');
     }
   });
-
-  // ---- Public QR sharing page ----
   app.get('/share', (req, res) => {
     res.set('Cache-Control', 'no-store');
     res.sendFile(path.join(__dirname, 'public', 'share.html'));
   });
-
-  // ---- Public restaurant website ----
   app.get('/', (req, res) => {
     res.set('Cache-Control', 'no-store');
     res.sendFile(path.join(__dirname, 'public', 'kiosk.html'));
@@ -104,12 +89,8 @@ async function main() {
     index: false,
     maxAge: config.NODE_ENV === 'production' ? '1h' : 0,
   }));
-
-  // ---- Public read-only API (also used by the kiosk page itself) ----
   app.use('/api', apiRouter);
-
-  // ---- Admin panel (static assets) + its protected API ----
-  app.use('/admin', express.static(path.join(__dirname, 'public', 'admin')));
+  app.use('/admin', (req, res, next) => { res.set('Cache-Control', 'no-store'); next(); }, express.static(path.join(__dirname, 'public', 'admin'), { dotfiles: 'deny', index: 'index.html' }));
   app.use('/admin/api', adminRouter);
 
   app.use((req, res) => {
@@ -120,9 +101,6 @@ async function main() {
     console.log(`Khamis kiosk running: http://localhost:${PORT}`);
     console.log(`Admin panel:          http://localhost:${PORT}/admin`);
   });
-
-  // Close cleanly on a `pm2 restart` / `pm2 stop` / Ctrl-C instead of
-  // dropping in-flight requests and DB connections abruptly.
   const mongoose = require('mongoose');
   function shutdown(signal) {
     console.log(`\n[server] ${signal} received, shutting down gracefully...`);

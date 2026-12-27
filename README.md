@@ -1,63 +1,60 @@
-# Tropang Khamis Restaurant Website — Admin Menu Edition
+# Tropang Khamis Restaurant Website
 
-Responsive black-and-gold restaurant website with MongoDB-backed menu and protected admin panel.
+Premium responsive Filipino restaurant website with a live MongoDB-backed menu, customer order builder, favorites, QR sharing page, and protected admin panel.
 
-## What changed
-- Automatically seeds the configured admin account during server startup/deployment.
-- Added **Upload old menu** to the admin toolbar.
-- Upload accepts the previous admin's JSON export backup (`{ "categories": [...] }`) or a plain JSON array of categories.
-- Import validates the whole file before replacing the current menu.
-- The public menu now treats records as visible unless `active` is explicitly `false`. This fixes older MongoDB menu records that did not have an `active` field and were incorrectly hidden.
-- Admin menu changes invalidate the public menu cache.
-- Export backup remains available; export before importing to preserve the current menu.
+## Customer website features
+- Premium black-and-gold responsive design.
+- Live menu loaded from MongoDB through `/api/menu`.
+- Category browsing and instant dish search (Ctrl/Cmd + K shortcut).
+- Save favorite dishes locally on the visitor's device.
+- Add dishes to a lightweight order builder, adjust quantities, and see an estimated subtotal.
+- Send an order inquiry to the restaurant through WhatsApp. The message asks the restaurant to confirm availability and pricing; it does not claim an order has been accepted.
+- Direct phone, WhatsApp, directions, and QR sharing links.
+- Mobile navigation, scroll reveal, back-to-top control, and reduced-motion support.
+- Automatically refreshes the menu after admin changes.
+
+## Admin and backend
+The existing MongoDB menu and protected admin panel are preserved. Admins can manage categories and dishes, import/export menu backups, and change the account password. The public menu remains read-only.
 
 ## Requirements
 - Node.js 18+
-- MongoDB
+- MongoDB database
 
 ## Configure environment
-Set these variables on your host:
+Set these variables on your hosting provider:
 
-```bash
-MONGODB_URI="your-mongodb-connection-string"
-SESSION_SECRET="a-random-secret-at-least-32-characters-long"
-ADMIN_USERNAME="khamis123"
-ADMIN_PASSWORD="khamis1234"
-NODE_ENV="production"
-PORT="3000"
+```env
+MONGODB_URI=your-mongodb-connection-string
+SESSION_SECRET=a-random-secret-at-least-32-characters-long
+ADMIN_USERNAME=your-admin-username
+ADMIN_PASSWORD=your-strong-password
+NODE_ENV=production
+PORT=3000
 ```
 
-Do not put live credentials into source files or commit them. Rotate the database password and session secret if they were ever exposed.
+Keep credentials private. Do not commit live database credentials or session secrets. Use a unique admin password and rotate credentials that may have been exposed.
 
-## Install / deploy
+## Install and run
 
 ```bash
 npm install
 npm start
 ```
 
-On every server start/deployment, the app automatically creates or resets the admin account using `ADMIN_USERNAME` and `ADMIN_PASSWORD`. Defaults are username `khamis123` and password `khamis1234`. You can still run `npm run admin:reset` manually to reset it. Use a password of at least 8 characters.
+Open the customer website at `/` and the admin panel at `/admin`.
 
-Then open:
-- Customer website: `https://YOUR-DOMAIN/`
-- Admin panel: `https://YOUR-DOMAIN/admin`
+The server's configured admin seed behavior is retained. Set `ADMIN_USERNAME` and `ADMIN_PASSWORD` securely before deploying; review `app/seed-admin.js` if you prefer not to reset the configured admin password on each server start.
 
-**Login troubleshooting:** If login fails, check the server startup logs for `[admin] Deployment seed ready`. Confirm the deployed service has a valid `MONGODB_URI` and `SESSION_SECRET` (at least 32 characters). The default login is `khamis123` / `khamis1234`; host environment variables override these defaults. The startup seed resets the configured account password each time the server starts. Change the password after first login if this is an internet-facing deployment.
+## Order builder notes
+The order builder is an inquiry helper, not a payment or confirmed-order system. It opens WhatsApp with the selected dishes and an estimated total. Restaurant staff must confirm availability, final price, and order acceptance.
 
-## Upload your old menu
-1. Open `/admin` and sign in.
-2. Tap **Upload old menu**.
-3. Select the old Khamis admin backup JSON file.
-4. Confirm the replacement after checking the category and dish count.
-5. Open the customer website and refresh; the menu is now served from MongoDB.
+## QR sharing
+Open `/share` to access the existing QR sharing page.
 
-The import accepts either:
-- The app's exported backup: `{ "app": "...", "categories": [ ... ] }`
-- A plain array: `[ { "id": "...", "title": "...", "items": [ ... ] } ]`
+## Daily sales tracking
 
-Each dish needs `name` and `price`. Optional fields include `desc`, `active`, and `order`. Each category needs `title`; `id` can be generated from its title if omitted.
+Sign in to `/admin`, then use **Record a sale** after a completed sale. Each entry records the selected visible menu dish, quantity, price, staff account, and timestamp. The dashboard summarizes the current calendar day using the server's local timezone. WhatsApp inquiries are not counted automatically; staff must record only completed sales.
 
-**Important:** Import replaces the existing menu. Export a backup first. Malformed files are rejected before existing data is deleted.
+Set `ADMIN_USERNAME` and `ADMIN_PASSWORD` in the hosting environment before deployment. The application intentionally has no default admin credentials. Use a unique password and a random `SESSION_SECRET` of at least 32 characters.
 
-## If you don't have a JSON backup
-Export the menu from the old admin panel if you can still access it. If not, upload the menu file you have (JSON, spreadsheet, PDF, or images) here and it can be converted into the supported import format.
+Changing the admin password in the panel is persistent across server restarts. To reset it from hosting environment variables, run `npm run admin:reset` after updating `ADMIN_USERNAME` and `ADMIN_PASSWORD`.
