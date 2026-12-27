@@ -20,9 +20,6 @@ async function run() {
     console.log(`[seed] Replaced menu with ${seed.length} categories and ${seed.reduce((n,c)=>n+c.items.length,0)} dishes.`);
     return;
   }
-
-  // Safe default: fill missing categories and missing dishes without overwriting
-  // edits already made by the restaurant admin.
   let addedCategories = 0;
   let addedItems = 0;
   for (const source of seed) {

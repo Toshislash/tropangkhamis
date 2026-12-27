@@ -2,10 +2,6 @@ const express = require('express');
 const cache = require('./menu-cache');
 
 const router = express.Router();
-
-// Shape categories/items exactly like the original hardcoded UI data,
-// filtering out anything an admin has marked inactive/hidden, and
-// dropping internal fields (_id, timestamps) the UI never expected.
 function toUiShape(categories) {
   return categories
     .filter((c) => c.active !== false)
@@ -23,9 +19,6 @@ function toUiShape(categories) {
       return shaped;
     });
 }
-
-// GET /api/menu - public, read-only, used to drive both the kiosk page
-// and any other client (e.g. a future app) that wants the live menu.
 router.get('/menu', async (req, res) => {
   try {
     const categories = await cache.getCategories();
@@ -41,9 +34,6 @@ router.get('/menu', async (req, res) => {
     res.status(500).json({ error: 'Failed to load menu.' });
   }
 });
-
-// GET /api/version - tiny, cheap endpoint the kiosk page polls every few
-// seconds to know whether it should reload and pick up menu changes.
 router.get('/version', (req, res) => {
   res.set('Cache-Control', 'no-store');
   res.json({ version: String(cache.getVersion()) });

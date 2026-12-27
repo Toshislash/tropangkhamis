@@ -9,14 +9,15 @@ async function seedAdmin() {
   if (!username) throw new Error('ADMIN_USERNAME must not be empty.');
   if (password.length < 8) throw new Error('ADMIN_PASSWORD must be at least 8 characters.');
 
-  const passwordHash = await bcrypt.hash(password, 12);
-  const admin = await Admin.findOneAndUpdate(
-    { username },
-    { $set: { username, passwordHash } },
-    { upsert: true, new: true, runValidators: true, setDefaultsOnInsert: true }
-  );
+  const existing = await Admin.findOne({ username });
+  if (existing) {
+    console.log(`[admin] Existing admin account "${username}" retained.`);
+    return existing;
+  }
 
-  console.log(`[admin] Deployment seed ready for username "${admin.username}".`);
+  const passwordHash = await bcrypt.hash(password, 12);
+  const admin = await Admin.create({ username, passwordHash });
+  console.log(`[admin] Initial admin account created for "${admin.username}".`);
   return admin;
 }
 

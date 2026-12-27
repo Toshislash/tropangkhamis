@@ -1,8 +1,3 @@
-// A kiosk reloads/polls far more often than an admin edits the menu, so we
-// keep the current category list in memory and only hit MongoDB again once
-// something actually changes. `version` is bumped on every change so the
-// kiosk's auto-refresh poller (see kioskTemplate.js) and HTTP caching can
-// cheaply detect "did anything change?" without re-fetching the whole menu.
 
 const Category = require('./category-model');
 

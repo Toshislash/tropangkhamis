@@ -3,6 +3,7 @@ const bcrypt = require('bcryptjs');
 const rateLimit = require('express-rate-limit');
 const Category = require('./category-model');
 const Admin = require('./admin-model');
+const Sale = require('./sale-model');
 const cache = require('./menu-cache');
 const { requireAdmin } = require('./auth');
 
@@ -15,9 +16,6 @@ const loginLimiter = rateLimit({
   standardHeaders: true,
   legacyHeaders: false,
 });
-
-// A broader limiter across the whole admin API guards against a stolen
-// session or a buggy script hammering the database.
 const generalLimiter = rateLimit({
   windowMs: 60 * 1000,
   limit: 120,
@@ -25,8 +23,6 @@ const generalLimiter = rateLimit({
   legacyHeaders: false,
 });
 router.use(generalLimiter);
-
-// ---------- Auth ----------
 
 router.post('/login', loginLimiter, async (req, res) => {
   const { username, password } = req.body || {};
@@ -65,8 +61,6 @@ router.get('/me', (req, res) => {
   }
   res.json({ loggedIn: false });
 });
-
-// Everything below requires a valid admin session
 router.use(requireAdmin);
 
 router.post('/change-password', async (req, res) => {
@@ -84,8 +78,6 @@ router.post('/change-password', async (req, res) => {
   await admin.save();
   res.json({ ok: true });
 });
-
-// ---------- Import an existing menu backup ----------
 router.post('/import-menu', async (req, res) => {
   try {
     const incoming = Array.isArray(req.body) ? req.body : req.body && (req.body.categories || (req.body.menu && req.body.menu.categories) || req.body.data);
@@ -129,9 +121,6 @@ router.post('/import-menu', async (req, res) => {
 
     const totalItems = normalized.reduce((sum, category) => sum + category.items.length, 0);
     if (totalItems > 5000) return res.status(400).json({ error: 'Menu file exceeds 5,000 dishes.' });
-
-    // Explicit import replaces the current menu. All validation happens first,
-    // so malformed uploads never erase the existing menu.
     await Category.deleteMany({});
     await Category.insertMany(normalized);
     cache.invalidate();
@@ -140,8 +129,6 @@ router.post('/import-menu', async (req, res) => {
     res.status(400).json({ error: err.message || 'Could not import this menu file.' });
   }
 });
-
-// ---------- Categories ----------
 
 router.get('/categories', async (req, res) => {
   const categories = await Category.find({}).sort({ order: 1 }).lean();
@@ -191,8 +178,6 @@ router.delete('/categories/:catId', async (req, res) => {
   res.json({ ok: true });
 });
 
-// ---------- Items (nested inside a category) ----------
-
 router.post('/categories/:catId/items', async (req, res) => {
   const { name, price, desc } = req.body || {};
   if (!name || !price) return res.status(400).json({ error: 'name and price are required.' });
@@ -241,6 +226,85 @@ router.delete('/categories/:catId/items/:itemId', async (req, res) => {
   await category.save();
   cache.invalidate();
   res.json(category);
+});
+
+
+router.get('/sales/today', async (req, res) => {
+  const now = new Date();
+  const start = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+  const end = new Date(start);
+  end.setDate(end.getDate() + 1);
+  const sales = await Sale.find({ soldAt: { $gte: start, $lt: end } }).sort({ soldAt: -1 }).lean();
+  const dishTotals = {};
+  let total = 0;
+  let units = 0;
+  for (const sale of sales) {
+    total += sale.total;
+    for (const item of sale.items) {
+      units += item.quantity;
+      dishTotals[item.name] = (dishTotals[item.name] || 0) + item.quantity;
+    }
+  }
+  const topDishes = Object.entries(dishTotals).sort((a, b) => b[1] - a[1]).map(([name, quantity]) => ({ name, quantity }));
+  res.json({ total, orders: sales.length, units, topDishes, sales });
+});
+
+
+router.get('/sales/analytics', async (req, res) => {
+  try {
+    const valid = value => /^\d{4}-\d{2}-\d{2}$/.test(value || '');
+    const now = new Date();
+    const today = `${now.getFullYear()}-${String(now.getMonth()+1).padStart(2,'0')}-${String(now.getDate()).padStart(2,'0')}`;
+    const week = new Date(now); week.setDate(week.getDate()-6);
+    const defaultFrom = `${week.getFullYear()}-${String(week.getMonth()+1).padStart(2,'0')}-${String(week.getDate()).padStart(2,'0')}`;
+    const fromValue = req.query.from || defaultFrom, toValue = req.query.to || today;
+    if (!valid(fromValue) || !valid(toValue)) return res.status(400).json({ error: 'Choose valid dates.' });
+    const [fy,fm,fd] = fromValue.split('-').map(Number), [ty,tm,td] = toValue.split('-').map(Number);
+    const start = new Date(fy,fm-1,fd), end = new Date(ty,tm-1,td+1);
+    if (start >= end || (end-start)/86400000 > 366) return res.status(400).json({ error: 'Choose a valid range of up to 366 days.' });
+    const sales = await Sale.find({ soldAt: { $gte: start, $lt: end } }).sort({ soldAt: 1 }).lean();
+    const dishes = new Map(), days = new Map(), hourly = Array.from({length:24},(_,hour)=>({hour,orders:0,revenue:0}));
+    let revenue=0, units=0;
+    for (const sale of sales) {
+      const date = new Date(sale.soldAt), key = `${date.getFullYear()}-${String(date.getMonth()+1).padStart(2,'0')}-${String(date.getDate()).padStart(2,'0')}`;
+      const day = days.get(key) || {date:key,orders:0,revenue:0,units:0};
+      day.orders++; day.revenue += Number(sale.total||0);
+      const hour=hourly[date.getHours()]; hour.orders++; hour.revenue += Number(sale.total||0);
+      revenue += Number(sale.total||0);
+      for (const item of sale.items || []) {
+        const qty=Number(item.quantity||0), amount=Number(item.lineTotal||0); units+=qty; day.units+=qty;
+        const dish=dishes.get(item.name)||{name:item.name,quantity:0,revenue:0}; dish.quantity+=qty; dish.revenue+=amount; dishes.set(item.name,dish);
+      }
+      days.set(key,day);
+    }
+    const topDishes=[...dishes.values()].sort((a,b)=>b.quantity-a.quantity), daily=[...days.values()].sort((a,b)=>a.date.localeCompare(b.date));
+    const busiestHour=[...hourly].sort((a,b)=>b.orders-a.orders)[0];
+    res.json({from:fromValue,to:toValue,revenue,orders:sales.length,units,averageOrder:sales.length?revenue/sales.length:0,topDishes,daily,hourly,busiestHour:busiestHour.orders?busiestHour:null});
+  } catch (err) { res.status(500).json({ error: 'Could not load sales analytics.' }); }
+});
+
+router.post('/sales', async (req, res) => {
+  try {
+    const { categoryId, itemId, quantity } = req.body || {};
+    const qty = Number(quantity);
+    if (!categoryId || !itemId || !Number.isInteger(qty) || qty < 1 || qty > 500) {
+      return res.status(400).json({ error: 'Choose a dish and enter a quantity from 1 to 500.' });
+    }
+    const category = await Category.findById(categoryId);
+    if (!category || category.active === false) return res.status(404).json({ error: 'Category not found or unavailable.' });
+    const item = category.items.id(itemId);
+    if (!item || item.active === false) return res.status(404).json({ error: 'Dish not found or hidden.' });
+    const unitPrice = Number(String(item.price).replace(/[^0-9.]/g, ''));
+    if (!Number.isFinite(unitPrice) || unitPrice < 0) return res.status(400).json({ error: 'This dish price is not a valid number. Update its menu price first.' });
+    const sale = await Sale.create({
+      items: [{ name: item.name, quantity: qty, unitPrice, lineTotal: unitPrice * qty }],
+      total: unitPrice * qty,
+      recordedBy: req.session.username || ''
+    });
+    res.status(201).json({ ok: true, sale });
+  } catch (err) {
+    res.status(400).json({ error: 'Could not record this sale.' });
+  }
 });
 
 module.exports = router;

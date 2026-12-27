@@ -13,7 +13,6 @@ const ItemSchema = new mongoose.Schema(
 
 const CategorySchema = new mongoose.Schema(
   {
-    // Short slug used by the kiosk UI, e.g. "beef", "chicken"
     id: { type: String, required: true, unique: true, trim: true, lowercase: true },
     title: { type: String, required: true, trim: true },
     hasFreeRice: { type: Boolean, default: false },
