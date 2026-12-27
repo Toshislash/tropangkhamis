@@ -17,8 +17,6 @@ const visibilityFilter = document.getElementById('visibilityFilter');
 let categoriesCache = [];
 let searchTerm = '';
 
-// ---------- helpers ----------
-
 async function api(path, options = {}) {
   const res = await fetch(API + path, {
     credentials: 'same-origin',
@@ -59,14 +57,14 @@ function closeModals() {
   modalBackdrop.classList.add('hidden');
 }
 
-// ---------- boot ----------
-
 (async function init() {
   try {
     const me = await fetch(API + '/me', { credentials: 'same-origin' }).then((r) => r.json());
     if (me.loggedIn) {
       showDashboard(me.username);
       await loadCategories();
+      await loadSales();
+      await loadAnalytics();
     } else {
       showLogin();
     }
@@ -74,8 +72,6 @@ function closeModals() {
     showLogin();
   }
 })();
-
-// ---------- login ----------
 
 loginForm.addEventListener('submit', async (e) => {
   e.preventDefault();
@@ -86,6 +82,8 @@ loginForm.addEventListener('submit', async (e) => {
     const data = await api('/login', { method: 'POST', body: JSON.stringify({ username, password }) });
     showDashboard(data.username);
     await loadCategories();
+    await loadSales();
+    await loadAnalytics();
   } catch (err) {
     loginError.textContent = err.message;
   }
@@ -95,8 +93,6 @@ document.getElementById('logoutBtn').addEventListener('click', async () => {
   await api('/logout', { method: 'POST' });
   showLogin();
 });
-
-// ---------- change password ----------
 
 document.getElementById('changePwBtn').addEventListener('click', () => {
   document.getElementById('changePwError').textContent = '';
@@ -116,9 +112,6 @@ document.getElementById('changePwSave').addEventListener('click', async () => {
     document.getElementById('changePwError').textContent = err.message;
   }
 });
-
-
-// ---------- add dish workflow ----------
 
 const dishCategorySelect = document.getElementById('dishCategory');
 const newDishCategoryFields = document.getElementById('newDishCategoryFields');
@@ -222,8 +215,6 @@ document.getElementById('saveDishBtn').addEventListener('click', async () => {
   }
 });
 
-// ---------- add category ----------
-
 document.getElementById('addCategoryBtn').addEventListener('click', () => {
   document.getElementById('newCatError').textContent = '';
   document.getElementById('newCatId').value = '';
@@ -249,8 +240,6 @@ document.getElementById('newCatSave').addEventListener('click', async () => {
 modalBackdrop.addEventListener('click', (e) => {
   if (e.target === modalBackdrop || e.target.hasAttribute('data-close')) closeModals();
 });
-
-// ---------- search / filter ----------
 
 searchBox.addEventListener('input', () => {
   searchTerm = searchBox.value.trim().toLowerCase();
@@ -290,8 +279,6 @@ importFile.addEventListener('change', async () => {
     importFile.value = '';
     return;
   }
-
-  // Accept a plain category array, the app's exported backup, or common wrappers.
   const categories =
     Array.isArray(parsed) ? parsed :
     parsed && Array.isArray(parsed.categories) ? parsed.categories :
@@ -388,8 +375,6 @@ function applySearchFilter() {
     card.classList.toggle('search-hidden', !showCategory);
   });
 }
-
-// ---------- render ----------
 
 async function loadCategories() {
   categoriesCache = await api('/categories');
@@ -523,8 +508,6 @@ function renderItem(catId, item, idx, siblings) {
   return node;
 }
 
-// ---------- mutations ----------
-
 async function saveCategory(id, patch) {
   try {
     await api(`/categories/${id}`, { method: 'PATCH', body: JSON.stringify(patch) });
@@ -566,3 +549,133 @@ async function moveItem(catId, idx, dir, siblings) {
   ]);
   await loadCategories();
 }
+
+const saleDish = document.getElementById('saleDish');
+const saleQuantity = document.getElementById('saleQuantity');
+const salePreview = document.getElementById('salePreview');
+function priceNumber(value) {
+  const number = Number(String(value || '').replace(/[^0-9.]/g, ''));
+  return Number.isFinite(number) ? number : 0;
+}
+function populateSaleDishes() {
+  saleDish.innerHTML = '';
+  categoriesCache.filter(category => category.active !== false).forEach(category => {
+    (category.items || []).filter(item => item.active !== false).forEach(item => {
+      const option = document.createElement('option');
+      option.value = JSON.stringify({ categoryId: category._id, itemId: item._id, price: priceNumber(item.price) });
+      option.textContent = `${item.name} — ${item.price}`;
+      saleDish.appendChild(option);
+    });
+  });
+  updateSalePreview();
+}
+function updateSalePreview() {
+  if (!saleDish || !saleDish.value) {
+    salePreview.textContent = 'No available dishes. Add or make a dish visible first.';
+    return;
+  }
+  const selected = JSON.parse(saleDish.value);
+  const quantity = Math.max(1, Number(saleQuantity.value) || 1);
+  salePreview.textContent = `Total: SAR ${(selected.price * quantity).toFixed(2)}`;
+}
+async function loadSales() {
+  try {
+    const data = await api('/sales/today');
+    document.getElementById('salesTotal').textContent = `SAR ${Number(data.total || 0).toFixed(2)}`;
+    document.getElementById('salesOrders').textContent = data.orders || 0;
+    document.getElementById('salesUnits').textContent = data.units || 0;
+    const top = document.getElementById('topDishes');
+    top.replaceChildren();
+    (data.topDishes || []).slice(0, 6).forEach(dish => {
+      const row = document.createElement('div');
+      row.className = 'sales-row';
+      const name = document.createElement('span');
+      const count = document.createElement('strong');
+      name.textContent = dish.name;
+      count.textContent = `${dish.quantity} sold`;
+      row.append(name, count);
+      top.appendChild(row);
+    });
+    if (!top.children.length) top.textContent = 'No sales recorded yet.';
+    const recent = document.getElementById('recentSales');
+    recent.replaceChildren();
+    (data.sales || []).slice(0, 6).forEach(sale => {
+      const row = document.createElement('div');
+      row.className = 'sales-row';
+      const label = document.createElement('span');
+      const amount = document.createElement('strong');
+      const first = sale.items && sale.items[0];
+      label.textContent = `${first ? first.name : 'Sale'}${first && first.quantity > 1 ? ` ×${first.quantity}` : ''}`;
+      amount.textContent = `SAR ${Number(sale.total || 0).toFixed(2)}`;
+      row.append(label, amount);
+      recent.appendChild(row);
+    });
+    if (!recent.children.length) recent.textContent = 'No sales recorded yet.';
+  } catch (error) {
+    flash(error.message, true);
+  }
+}
+document.getElementById('recordSaleBtn').addEventListener('click', () => {
+  document.getElementById('saleError').textContent = '';
+  saleQuantity.value = '1';
+  populateSaleDishes();
+  openModal(document.getElementById('recordSaleModal'));
+});
+saleDish.addEventListener('change', updateSalePreview);
+saleQuantity.addEventListener('input', updateSalePreview);
+document.getElementById('saveSaleBtn').addEventListener('click', async () => {
+  try {
+    if (!saleDish.value) throw new Error('Please add and select a visible dish first.');
+    const selected = JSON.parse(saleDish.value);
+    const quantity = Number(saleQuantity.value);
+    const button = document.getElementById('saveSaleBtn');
+    button.disabled = true;
+    await api('/sales', { method: 'POST', body: JSON.stringify({ ...selected, quantity }) });
+    closeModals();
+    flash('Sale recorded successfully.');
+    await loadSales();
+  } catch (error) {
+    document.getElementById('saleError').textContent = error.message;
+  } finally {
+    document.getElementById('saveSaleBtn').disabled = false;
+  }
+});
+
+const analyticsFrom = document.getElementById('analyticsFrom');
+const analyticsTo = document.getElementById('analyticsTo');
+const analyticsCurrency = value => `SAR ${Number(value || 0).toFixed(2)}`;
+function analyticsDate(date) { return `${date.getFullYear()}-${String(date.getMonth()+1).padStart(2,'0')}-${String(date.getDate()).padStart(2,'0')}`; }
+function initializeAnalyticsDates() { const today=new Date(), week=new Date(today); week.setDate(week.getDate()-6); analyticsFrom.value=analyticsDate(week); analyticsTo.value=analyticsDate(today); }
+function renderDailyAnalytics(rows) {
+  const target=document.getElementById('dailyAnalytics'); target.replaceChildren();
+  if (!rows.length) { target.textContent='No sales in this period.'; return; }
+  const max=Math.max(...rows.map(row=>Number(row.revenue)),1);
+  rows.forEach(row=>{ const line=document.createElement('div'); line.className='analytics-bar-row'; const label=document.createElement('span'); label.textContent=row.date.slice(5); const track=document.createElement('div'); track.className='analytics-bar-track'; const fill=document.createElement('div'); fill.className='analytics-bar-fill'; fill.style.width=`${Math.max(2,Number(row.revenue)/max*100)}%`; track.appendChild(fill); const value=document.createElement('strong'); value.textContent=analyticsCurrency(row.revenue); line.append(label,track,value); target.appendChild(line); });
+}
+function renderAnalyticsList(id,rows,key,format) {
+  const target=document.getElementById(id); target.replaceChildren(); if (!rows.length) { target.textContent='No sales in this period.'; return; }
+  rows.forEach((row,index)=>{ const line=document.createElement('div'); line.className='analytics-rank-row'; const name=document.createElement('span'); name.textContent=`${index+1}. ${row.name||row.label}`; const value=document.createElement('strong'); value.textContent=format(row[key]); line.append(name,value); target.appendChild(line); });
+}
+async function loadAnalytics() {
+  const error=document.getElementById('analyticsError'); error.textContent='';
+  if (!analyticsFrom.value || !analyticsTo.value || analyticsFrom.value>analyticsTo.value) { error.textContent='Please choose a valid date range.'; return; }
+  try {
+    const data=await api(`/sales/analytics?from=${encodeURIComponent(analyticsFrom.value)}&to=${encodeURIComponent(analyticsTo.value)}`);
+    document.getElementById('analyticsRevenue').textContent=analyticsCurrency(data.revenue); document.getElementById('analyticsOrders').textContent=Number(data.orders||0).toLocaleString(); document.getElementById('analyticsUnits').textContent=Number(data.units||0).toLocaleString(); document.getElementById('analyticsAverage').textContent=analyticsCurrency(data.averageOrder);
+    renderDailyAnalytics(data.daily||[]); renderAnalyticsList('dishAnalytics',(data.topDishes||[]).slice(0,8),'quantity',value=>`${value} sold`);
+    const busyHours=(data.hourly||[]).filter(row=>row.orders).sort((a,b)=>b.orders-a.orders).slice(0,6).map(row=>({label:`${String(row.hour).padStart(2,'0')}:00`,orders:row.orders}));
+    renderAnalyticsList('hourAnalytics',busyHours,'orders',value=>`${value} orders`);
+    document.getElementById('busiestHour').textContent=data.busiestHour?`Busiest hour: ${String(data.busiestHour.hour).padStart(2,'0')}:00 (${data.busiestHour.orders} orders)`:'';
+  } catch(err) { error.textContent=err.message; }
+}
+initializeAnalyticsDates(); document.getElementById('analyticsApply').addEventListener('click',loadAnalytics);
+
+document.querySelectorAll('.admin-tab').forEach(tab => {
+  tab.addEventListener('click', () => {
+    document.querySelectorAll('.admin-tab').forEach(item => item.classList.toggle('active', item === tab));
+    document.querySelectorAll('.tab-panel').forEach(panel => panel.classList.toggle('active', panel.id === `tab-${tab.dataset.tab}`));
+  });
+});
+document.getElementById('recordSaleBtnSales').addEventListener('click', () => {
+  document.getElementById('recordSaleBtn').click();
+});

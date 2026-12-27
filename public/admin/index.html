@@ -8,7 +8,7 @@
 </head>
 <body>
 
-  <!-- ===== Login screen ===== -->
+  
   <section id="loginScreen" class="screen">
     <form id="loginForm" class="login-card">
       <img class="admin-logo" src="/assets/tropang-khamis-logo.jpg" alt="Tropang Khamis logo" /><h1>Tropang Khamis Admin</h1>
@@ -24,7 +24,7 @@
     </form>
   </section>
 
-  <!-- ===== Dashboard ===== -->
+  
   <section id="dashboard" class="screen hidden">
     <header class="topbar">
       <div>
@@ -39,9 +39,37 @@
     </header>
 
     <main class="content">
-      <div class="toolbar">
-        <button id="addDishBtn" class="primary">+ Add new dish</button>
-        <button id="addCategoryBtn" class="ghost">+ Add category</button>
+      <nav class="admin-tabs" aria-label="Admin sections">
+        <button class="admin-tab active" type="button" data-tab="overview">Overview</button>
+        <button class="admin-tab" type="button" data-tab="menu">Menu management</button>
+        <button class="admin-tab" type="button" data-tab="sales">Sales</button>
+      </nav>
+      <section class="tab-panel active" id="tab-overview">
+        <div class="welcome-row"><div><p class="eyebrow">YOUR BUSINESS AT A GLANCE</p><h2>Today’s overview</h2><p class="muted">A quick look at how your kiosk is doing.</p></div><button id="recordSaleBtn" class="primary large-action" type="button">＋ Record a sale</button></div>
+        <div class="today-stats">
+          <article><span>Today’s earnings</span><strong id="salesTotal">SAR 0.00</strong></article>
+          <article><span>Orders today</span><strong id="salesOrders">0</strong></article>
+          <article><span>Food portions sold</span><strong id="salesUnits">0</strong></article>
+        </div>
+        <div class="overview-lists">
+          <article class="simple-card"><h3>Popular today</h3><div id="topDishes" class="sales-list">No sales recorded yet.</div></article>
+          <article class="simple-card"><h3>Recent sales</h3><div id="recentSales" class="sales-list">No sales recorded yet.</div></article>
+        </div>
+              <section class="analytics-panel" aria-labelledby="analyticsTitle">
+        <div class="analytics-heading"><div><h2 id="analyticsTitle">Sales analytics</h2><p class="muted">Understand your sales, popular food and busy hours.</p></div>
+          <div class="analytics-filters"><label>From <input type="date" id="analyticsFrom" /></label><label>To <input type="date" id="analyticsTo" /></label><button id="analyticsApply" class="primary" type="button">Show report</button></div>
+        </div>
+        <p id="analyticsError" class="error" role="alert"></p>
+        <div class="analytics-stats"><article><span>Total revenue</span><strong id="analyticsRevenue">SAR 0.00</strong></article><article><span>Orders</span><strong id="analyticsOrders">0</strong></article><article><span>Food portions sold</span><strong id="analyticsUnits">0</strong></article><article><span>Average order</span><strong id="analyticsAverage">SAR 0.00</strong></article></div>
+        <div class="analytics-grid"><article class="analytics-card"><h3>Daily revenue</h3><div id="dailyAnalytics" class="analytics-bars"><p class="muted">No sales in this period.</p></div></article><article class="analytics-card"><h3>Top-selling food</h3><div id="dishAnalytics" class="analytics-ranking"><p class="muted">No sales in this period.</p></div></article><article class="analytics-card"><h3>Busy hours</h3><div id="hourAnalytics" class="analytics-ranking"><p class="muted">No sales in this period.</p></div><p id="busiestHour" class="muted"></p></article></div>
+      </section>
+
+      </section>
+      <section class="tab-panel" id="tab-menu">
+        <div class="welcome-row"><div><p class="eyebrow">KEEP YOUR MENU UP TO DATE</p><h2>Menu management</h2><p class="muted">Add dishes, update prices, and control what customers can see.</p></div><button id="addDishBtn" class="primary large-action">＋ Add a dish</button></div>
+      <div class="toolbar menu-toolbar">
+
+        <button id="addCategoryBtn" class="ghost">＋ Add category</button>
         <input type="text" id="searchBox" placeholder="Search dishes, prices or categories…" />
         <select id="categoryFilter" aria-label="Filter category"><option value="">All categories</option></select>
         <select id="visibilityFilter" aria-label="Filter visibility">
@@ -49,18 +77,20 @@
           <option value="visible">Visible only</option>
           <option value="hidden">Hidden only</option>
         </select>
-        <label class="primary import-file-label" for="importBackupFile">↑ Choose JSON Menu File
-          <input id="importBackupFile" type="file" accept=".json,application/json,text/json" />
-        </label>
-        <button id="exportBackupBtn" class="ghost" type="button">↓ Export backup</button>
+        <details class="backup-tools"><summary>Backup &amp; restore</summary><div class="backup-actions"><label class="primary import-file-label" for="importBackupFile">Import menu file<input id="importBackupFile" type="file" accept=".json,application/json,text/json" /></label><button id="exportBackupBtn" class="ghost" type="button">Export backup</button></div></details>
         <span id="statusMsg" class="status" role="status" aria-live="polite"></span>
       </div>
 
-      <section class="existing-dishes"><div class="section-heading"><h2>Previously uploaded dishes</h2><span class="muted">All saved dishes, grouped by category</span></div><div id="categoryList"></div></section>
+        <section class="existing-dishes"><div class="section-heading"><h2>Your menu</h2><span class="muted">Choose a category to edit its dishes.</span></div><div id="categoryList"></div></section>
+      </section>
+      <section class="tab-panel" id="tab-sales">
+        <div class="welcome-row"><div><p class="eyebrow">TRACK EVERY COMPLETED ORDER</p><h2>Sales</h2><p class="muted">Record each sale to keep your reports accurate.</p></div><button class="primary large-action" type="button" id="recordSaleBtnSales">＋ Record a sale</button></div>
+        <div class="overview-lists"><article class="simple-card"><h3>Popular today</h3><div id="topDishesSales" class="sales-list">See overview for today's popular dishes.</div></article><article class="simple-card"><h3>Recent sales</h3><div id="recentSalesSales" class="sales-list">See overview for recent sales.</div></article></div>
+      </section>
     </main>
   </section>
 
-  <!-- ===== Category template ===== -->
+  
   <template id="categoryTemplate">
     <article class="category-card">
       <header class="category-head">
@@ -86,7 +116,7 @@
     </article>
   </template>
 
-  <!-- ===== Item row template ===== -->
+  
   <template id="itemTemplate">
     <div class="item-row">
       <div class="item-move">
@@ -104,7 +134,7 @@
     </div>
   </template>
 
-  <!-- ===== Modals ===== -->
+  
   <div id="modalBackdrop" class="modal-backdrop hidden">
     <div class="modal" id="addCategoryModal">
       <h2>New category</h2>
@@ -153,6 +183,15 @@
       <p id="addDishError" class="error"></p>
     </div>
 
+    <div class="modal hidden" id="recordSaleModal">
+      <h2>Record a completed sale</h2>
+      <p class="subtitle">Choose the food sold and enter how many portions. This updates today's report.</p>
+      <label>Food / dish<select id="saleDish"></select></label>
+      <label>Quantity sold<input id="saleQuantity" type="number" min="1" max="500" value="1" inputmode="numeric"></label>
+      <p id="salePreview" class="sale-preview">Total: SAR 0.00</p>
+      <div class="modal-actions"><button class="ghost" data-close>Cancel</button><button class="primary" id="saveSaleBtn">Save sale</button></div>
+      <p id="saleError" class="error"></p>
+    </div>
     <div class="modal hidden" id="changePwModal">
       <h2>Change password</h2>
       <label>Current password <input type="password" id="curPw" /></label>
@@ -165,6 +204,6 @@
     </div>
   </div>
 
-  <script src="/admin/admin.js?v=menu-upload-2"></script>
+  <script src="/admin/admin.js?v=clean-admin-3"></script>
 </body>
 </html>
