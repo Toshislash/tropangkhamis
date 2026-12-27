@@ -1,84 +1,38 @@
 (() => {
-  const grid = document.getElementById('menuGrid');
-  const tabs = document.getElementById('categoryTabs');
-  const search = document.getElementById('menuSearch');
-  const status = document.getElementById('menuStatus');
-  const empty = document.getElementById('menuEmpty');
-  const menuToggle = document.getElementById('menuToggle');
-  const nav = document.getElementById('mainNav');
-  let categories = [];
-  let selected = 'all';
-  let query = '';
-
-  document.getElementById('year').textContent = new Date().getFullYear();
-  menuToggle.addEventListener('click', () => {
-    const open = nav.classList.toggle('open');
-    menuToggle.setAttribute('aria-expanded', String(open));
-    menuToggle.textContent = open ? '×' : '☰';
-  });
-  nav.querySelectorAll('a').forEach(a => a.addEventListener('click', () => nav.classList.remove('open')));
-  search.addEventListener('input', e => { query = e.target.value.trim().toLowerCase(); render(); });
-  search.addEventListener('keydown', e => { if (e.key === 'Escape') { search.value=''; query=''; render(); } });
-  document.addEventListener('keydown', e => {
-    if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') { e.preventDefault(); search.focus(); }
-  });
-
-  const clean = value => String(value ?? '').replace(/[&<>"']/g, c => ({
-    '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'
-  }[c]));
-  const slug = value => String(value || '').toLowerCase().replace(/[^a-z0-9]+/g,'-');
-  function buildTabs() {
-    tabs.innerHTML = '<button class="active" data-category="all">All dishes</button>' +
-      categories.map(c => `<button data-category="${clean(c.id)}">${clean(c.title.replace(/\s*MENU\s*$/i,''))}</button>`).join('');
-    tabs.querySelectorAll('button').forEach(btn => btn.addEventListener('click', () => {
-      selected = btn.dataset.category;
-      tabs.querySelectorAll('button').forEach(b => b.classList.toggle('active', b === btn));
-      render();
-    }));
+  const $ = id => document.getElementById(id);
+  const grid=$('menuGrid'),tabs=$('categoryTabs'),search=$('menuSearch'),status=$('menuStatus'),empty=$('menuEmpty'),nav=$('mainNav'),toggle=$('menuToggle');
+  let categories=[],selected='all',query='',favoritesOnly=false,cart={};
+  const favorites=new Set(JSON.parse(localStorage.getItem('tk-favorites')||'[]'));
+  $('year').textContent=new Date().getFullYear();
+  const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  const key=(cat,item)=>`${cat}::${item}`;
+  const money=v=>{const n=Number(String(v??'').replace(/[^\d.]/g,''));return Number.isFinite(n)?n:0};
+  function toast(message){const el=$('toast');el.textContent=message;el.classList.add('show');clearTimeout(toast.timer);toast.timer=setTimeout(()=>el.classList.remove('show'),2300)}
+  toggle.addEventListener('click',()=>{const open=nav.classList.toggle('open');toggle.setAttribute('aria-expanded',String(open));toggle.textContent=open?'×':'☰'});
+  nav.querySelectorAll('a').forEach(a=>a.addEventListener('click',()=>nav.classList.remove('open')));
+  search.addEventListener('input',e=>{query=e.target.value.trim().toLowerCase();render()});
+  search.addEventListener('keydown',e=>{if(e.key==='Escape'){search.value='';query='';render()}});
+  document.addEventListener('keydown',e=>{if((e.metaKey||e.ctrlKey)&&e.key.toLowerCase()==='k'){e.preventDefault();search.focus()}if(e.key==='Escape')closeCart()});
+  $('clearSearch').addEventListener('click',()=>{search.value='';query='';selected='all';favoritesOnly=false;$('favoritesFilter').classList.remove('active');tabs.querySelectorAll('button').forEach(b=>b.classList.toggle('active',b.dataset.category==='all'));render()});
+  $('favoritesFilter').addEventListener('click',()=>{favoritesOnly=!favoritesOnly;$('favoritesFilter').classList.toggle('active',favoritesOnly);render()});
+  function buildTabs(){tabs.innerHTML='<button class="active" data-category="all">All dishes</button>'+categories.map(c=>`<button data-category="${esc(c.id)}">${esc(c.title.replace(/\s*MENU\s*$/i,''))}</button>`).join('');tabs.querySelectorAll('button').forEach(b=>b.addEventListener('click',()=>{selected=b.dataset.category;tabs.querySelectorAll('button').forEach(x=>x.classList.toggle('active',x===b));render()}))}
+  function render(){const visible=categories.map(cat=>({...cat,items:(cat.items||[]).filter(it=>{const id=key(cat.id,it.name);const text=`${it.name||''} ${it.desc||''} ${it.price||''}`.toLowerCase();return(!query||text.includes(query))&&(!favoritesOnly||favorites.has(id))})})).filter(c=>(selected==='all'||c.id===selected)&&c.items.length);
+    grid.innerHTML=visible.map(cat=>`<section class="menu-category"><div class="category-title"><h3>${esc(cat.title.replace(/\s*MENU\s*$/i,''))}</h3><span>${cat.items.length} ${cat.items.length===1?'DISH':'DISHES'}${cat.hasFreeRice?' · FREE RICE':''}</span></div>${cat.items.map(it=>{const id=key(cat.id,it.name),fav=favorites.has(id),count=cart[id]?.qty||0;return `<article class="dish"><div class="dish-main"><div class="dish-name-row"><h4>${esc(it.name)}</h4><button class="favorite-btn ${fav?'saved':''}" data-fav="${esc(id)}" aria-label="${fav?'Remove from':'Add to'} favorites">${fav?'♥':'♡'}</button></div>${it.desc?`<p>${esc(it.desc)}</p>`:''}</div><div class="dish-side"><div class="dish-price">${esc(it.price)}</div><button class="add-btn" data-add="${esc(id)}" data-cat="${esc(cat.id)}" data-name="${esc(it.name)}" data-price="${esc(it.price)}">${count?`+ ${count}`:'＋ Add'}</button></div></article>`}).join('')}</section>`).join('');
+    const total=visible.reduce((n,c)=>n+c.items.length,0);empty.hidden=total>0;$('emptyTitle').textContent=favoritesOnly?'No favorites saved yet':'No dishes found';status.textContent=`${total} ${total===1?'dish':'dishes'} ${favoritesOnly?'in your favorites':'to explore'}`;$('favoriteCount').textContent=favorites.size;
+    grid.querySelectorAll('[data-fav]').forEach(b=>b.addEventListener('click',()=>{const id=b.dataset.fav;if(favorites.has(id))favorites.delete(id);else favorites.add(id);localStorage.setItem('tk-favorites',JSON.stringify([...favorites]));render()}));
+    grid.querySelectorAll('[data-add]').forEach(b=>b.addEventListener('click',()=>{const id=b.dataset.add;if(!cart[id])cart[id]={cat:b.dataset.cat,name:b.dataset.name,price:b.dataset.price,qty:0};cart[id].qty++;updateCart();toast(`${b.dataset.name} added to your order`);render()}));
   }
-  function render() {
-    const visible = categories.map(cat => ({
-      ...cat,
-      items: (cat.items || []).filter(item => {
-        const text = `${item.name || ''} ${item.desc || ''} ${item.price || ''}`.toLowerCase();
-        return !query || text.includes(query);
-      })
-    })).filter(cat => (selected === 'all' || cat.id === selected) && cat.items.length);
-    grid.innerHTML = visible.map(cat => `
-      <section class="menu-category">
-        <div class="category-title"><h3>${clean(cat.title.replace(/\s*MENU\s*$/i,''))}</h3><span>${cat.items.length} ${cat.items.length === 1 ? 'DISH' : 'DISHES'}${cat.hasFreeRice ? ' · FREE RICE' : ''}</span></div>
-        ${cat.items.map(item => `<article class="dish"><div><h4>${clean(item.name)}</h4>${item.desc ? `<p>${clean(item.desc)}</p>` : ''}</div><div class="dish-price">${clean(item.price)}</div></article>`).join('')}
-      </section>`).join('');
-    empty.hidden = visible.length > 0;
-    status.textContent = `${visible.reduce((n,c)=>n+c.items.length,0)} dishes available`;
-  }
-  async function loadMenu() {
-    status.textContent = 'Loading our menu…';
-    try {
-      const response = await fetch('/api/menu', { headers: { Accept: 'application/json' }, cache: 'no-store' });
-      if (!response.ok) throw new Error(`Menu request failed (${response.status})`);
-      const data = await response.json();
-      if (!Array.isArray(data)) throw new Error('Menu data is not in the expected format.');
-      categories = data;
-      buildTabs();
-      render();
-    } catch (error) {
-      console.error('[menu]', error);
-      status.innerHTML = 'We could not load the menu. <button class="retry-button" id="retryMenu">Try again</button>';
-      document.getElementById('retryMenu').addEventListener('click', loadMenu);
-    }
-  }
-  loadMenu();
-  // Reflect admin changes without requiring visitors to refresh manually.
-  let menuVersion = null;
-  async function checkVersion() {
-    try {
-      const r = await fetch('/api/version', { cache: 'no-store' });
-      if (!r.ok) return;
-      const d = await r.json();
-      if (menuVersion === null) menuVersion = d.version;
-      else if (d.version && d.version !== menuVersion) { menuVersion = d.version; await loadMenu(); }
-    } catch (_) {}
-  }
-  setInterval(checkVersion, 15000);
+  async function loadMenu(){status.textContent='Loading our menu…';try{const r=await fetch('/api/menu',{headers:{Accept:'application/json'},cache:'no-store'});if(!r.ok)throw Error(`Request failed (${r.status})`);const d=await r.json();if(!Array.isArray(d))throw Error('Invalid menu response');categories=d;buildTabs();render()}catch(e){console.error('[menu]',e);status.innerHTML='We could not load the menu. <button class="retry-button" id="retryMenu">Try again</button>';const b=$('retryMenu');if(b)b.addEventListener('click',loadMenu)}}
+  function cartEntries(){return Object.entries(cart).filter(([,v])=>v.qty>0)}
+  function updateCart(){const entries=cartEntries(),qty=entries.reduce((n,[,v])=>n+v.qty,0),total=entries.reduce((n,[,v])=>n+money(v.price)*v.qty,0);$('cartFloat').hidden=!qty;$('cartSummary').textContent=`${qty} ${qty===1?'item':'items'}`;$('cartTotal').textContent=`SAR ${total.toFixed(2)}`;$('modalTotal').textContent=`SAR ${total.toFixed(2)}`;$('cartItems').innerHTML=entries.length?entries.map(([id,v])=>`<div class="cart-line"><div><b>${esc(v.name)}</b><small>${esc(v.cat)}</small><strong>${esc(v.price)}</strong></div><div class="qty-control"><button data-dec="${esc(id)}">−</button><span>${v.qty}</span><button data-inc="${esc(id)}">＋</button></div></div>`).join(''):'<div class="cart-empty">Your order is empty. Add a dish from the menu to get started.</div>';
+    $('cartItems').querySelectorAll('[data-dec]').forEach(b=>b.addEventListener('click',()=>changeQty(b.dataset.dec,-1)));$('cartItems').querySelectorAll('[data-inc]').forEach(b=>b.addEventListener('click',()=>changeQty(b.dataset.inc,1)))}
+  function changeQty(id,delta){if(!cart[id])return;cart[id].qty+=delta;if(cart[id].qty<=0)delete cart[id];updateCart();render()}
+  function openCart(){$('cartModal').hidden=false;document.body.classList.add('modal-open')}
+  function closeCart(){$('cartModal').hidden=true;document.body.classList.remove('modal-open')}
+  $('openCart').addEventListener('click',openCart);$('closeCart').addEventListener('click',closeCart);$('cartModal').addEventListener('click',e=>{if(e.target===$('cartModal'))closeCart()});$('clearCart').addEventListener('click',()=>{cart={};updateCart();render();toast('Your order has been cleared')});
+  $('sendOrder').addEventListener('click',()=>{const entries=cartEntries();if(!entries.length){toast('Add a dish first');return}const lines=entries.map(([,v])=>`• ${v.name} x${v.qty} — ${v.price}`).join('\n');const total=entries.reduce((n,[,v])=>n+money(v.price)*v.qty,0);const msg=`Hello Tropang Khamis! I'd like to inquire about this order:\n\n${lines}\n\nEstimated total: SAR ${total.toFixed(2)}\n\nPlease confirm availability. Thank you!`;window.open(`https://wa.me/966552150356?text=${encodeURIComponent(msg)}`,'_blank','noopener')});
+  let version=null;async function checkVersion(){try{const r=await fetch('/api/version',{cache:'no-store'});if(!r.ok)return;const d=await r.json();if(version===null)version=d.version;else if(d.version&&d.version!==version){version=d.version;await loadMenu()}}catch(_){}}
+  const revealObserver=new IntersectionObserver(entries=>entries.forEach(e=>{if(e.isIntersecting){e.target.classList.add('visible');revealObserver.unobserve(e.target)}}),{threshold:.12});document.querySelectorAll('.reveal').forEach(el=>revealObserver.observe(el));
+  const back=$('backTop');window.addEventListener('scroll',()=>back.classList.toggle('visible',window.scrollY>550),{passive:true});back.addEventListener('click',()=>window.scrollTo({top:0,behavior:'smooth'}));
+  loadMenu();updateCart();setInterval(checkVersion,15000);
 })();
